@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conteos Ciclicos Korber</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --azul:#0d2a6b;--amarillo:#f5b400;--fondo:#f3f5fa;
+  --verde:#1e8449;--rojo:#d64541;--naranja:#e67e22;
+  --gris-texto:#3a3f4b;--gris-claro:#e0e4ec;--blanco:#ffffff;
+  --radius:10px;--shadow:0 2px 8px rgba(13,42,107,.08);
+}
+html{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--gris-texto);background:var(--fondo)}
+body{max-width:1280px;margin:0 auto;padding:20px 24px 40px}
+h1,h2,h3{font-family:'Space Grotesk','Inter',sans-serif;color:var(--azul)}
+h1{font-size:1.6rem;font-weight:700}
+h2{font-size:1.15rem;font-weight:600;margin-bottom:12px}
+
+.header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:3px solid var(--azul)}
+.header .logo{display:flex;align-items:center;gap:12px}
+.header .logo .marca{width:8px;height:36px;background:var(--amarillo);border-radius:4px}
+.header .meta{font-size:.82rem;color:#6b7280;text-align:right}
+.header .meta b{color:var(--azul)}
+
+/* KPI Cards */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--blanco);border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow);border-left:4px solid var(--azul)}
+.kpi.ok{border-left-color:var(--verde)}
+.kpi.warn{border-left-color:var(--naranja)}
+.kpi.bad{border-left-color:var(--rojo)}
+.kpi .num{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;color:var(--azul);line-height:1.1}
+.kpi.ok .num{color:var(--verde)}
+.kpi.warn .num{color:var(--naranja)}
+.kpi.bad .num{color:var(--rojo)}
+.kpi .label{font-size:.78rem;color:#6b7280;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* Tabs */
+.tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid var(--gris-claro)}
+.tab{padding:10px 20px;font-weight:600;font-size:.88rem;cursor:pointer;color:#6b7280;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:var(--azul)}
+.tab.active{color:var(--azul);border-bottom-color:var(--amarillo)}
+
+.panel{display:none;padding-top:20px}
+.panel.active{display:block}
+
+/* Tables */
+.table-wrap{overflow-x:auto;background:var(--blanco);border-radius:var(--radius);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.84rem}
+thead{background:var(--azul);color:var(--blanco)}
+th{padding:10px 12px;text-align:left;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--gris-claro)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(13,42,107,.03)}
+.right{text-align:right}
+.center{text-align:center}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600}
+.badge-hit{background:#e8f5e9;color:var(--verde)}
+.badge-miss{background:#fdecea;color:var(--rojo)}
+.badge-pct{font-weight:700}
+.pct-high{color:var(--verde)}
+.pct-mid{color:var(--naranja)}
+.pct-low{color:var(--rojo)}
+
+/* Bar */
+.bar-container{width:100%;height:6px;background:var(--gris-claro);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.bar-green{background:var(--verde)}
+.bar-orange{background:var(--naranja)}
+.bar-red{background:var(--rojo)}
+
+/* Filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filters select,.filters input{padding:7px 12px;border:1px solid var(--gris-claro);border-radius:6px;font-size:.84rem;font-family:inherit;background:var(--blanco)}
+.filters select:focus,.filters input:focus{outline:none;border-color:var(--azul)}
+.filters label{font-size:.82rem;font-weight:600;color:var(--azul)}
+
+.empty{text-align:center;padding:40px;color:#9ca3af;font-size:.95rem}
+
+/* Responsive */
+@media(max-width:640px){
+  body{padding:12px 16px 32px}
+  h1{font-size:1.3rem}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .tab{padding:8px 12px;font-size:.82rem}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="marca"></div>
+    <div>
+      <h1>Conteos Ciclicos Korber</h1>
+      <div style="font-size:.82rem;color:#6b7280;margin-top:2px">Reporte diario de conteos cerrados</div>
+    </div>
+  </div>
+  <div class="meta">
+    Actualizado: <b id="ts">-</b><br>
+    Fuente: V_KR_CONTEO_CICLOS_INVENTARIO
+  </div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="tabs" id="tabbar">
+  <div class="tab active" data-tab="hoy">Hoy</div>
+  <div class="tab" data-tab="resumen">Resumen 30d</div>
+  <div class="tab" data-tab="misses">Misses</div>
+  <div class="tab" data-tab="usuarios">Usuarios</div>
+  <div class="tab" data-tab="bodegas">Bodegas</div>
+</div>
+
+<!-- HOY -->
+<div class="panel active" id="p-hoy">
+  <div class="filters">
+    <label>Conteo:</label><select id="f-hoy-conteo"><option value="">Todos</option></select>
+    <label>Pasillo:</label><select id="f-hoy-pasillo"><option value="">Todos</option></select>
+    <label>Hit/Miss:</label><select id="f-hoy-hm"><option value="">Todos</option><option value="Hit">Hit</option><option value="Miss">Miss</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo A</th><th class="right">Conteo B</th><th class="right">Diferencia</th><th class="center">Estado</th></tr></thead>
+    <tbody id="tb-hoy"></tbody>
+  </table></div>
+  <div class="empty" id="empty-hoy" style="display:none">No hay conteos cerrados de hoy. Borra conteos en Korber One para que aparezcan aqui.</div>
+</div>
+
+<!-- RESUMEN 30d -->
+<div class="panel" id="p-resumen">
+  <div class="filters">
+    <label>Bodega:</label><select id="f-res-bodega"><option value="">Todas</option></select>
+    <label>Usuario:</label><select id="f-res-user"><option value="">Todos</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fecha</th><th>Conteo</th><th>Bodega</th><th>Pasillos</th><th class="right">Ubicaciones</th><th>Usuario</th><th class="right">Hits</th><th class="right">Misses</th><th class="right">% Hit</th><th>Exactitud</th><th class="right">Dif Total</th></tr></thead>
+    <tbody id="tb-resumen"></tbody>
+  </table></div>
+</div>
+
+<!-- MISSES -->
+<div class="panel" id="p-misses">
+  <div class="filters">
+    <label>Bodega:</label><select id="f-miss-bodega"><option value="">Todas</option></select>
+    <label>Casa:</label><select id="f-miss-casa"><option value="">Todas</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fecha</th><th>Conteo</th><th>Bodega</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo A</th><th class="right">Diferencia</th></tr></thead>
+    <tbody id="tb-misses"></tbody>
+  </table></div>
+</div>
+
+<!-- USUARIOS -->
+<div class="panel" id="p-usuarios">
+  <div class="filters">
+    <label>Bodega:</label><select id="f-usr-bodega"><option value="">Todas</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Usuario</th><th>Bodega</th><th class="right">Conteos</th><th class="right">Ubicaciones</th><th class="right">Hits</th><th class="right">Misses</th><th class="right">% Hit</th><th>Exactitud</th></tr></thead>
+    <tbody id="tb-usuarios"></tbody>
+  </table></div>
+</div>
+
+<!-- BODEGAS -->
+<div class="panel" id="p-bodegas">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Bodega</th><th class="right">Conteos</th><th class="right">Ubicaciones</th><th class="right">Hits</th><th class="right">Misses</th><th class="right">% Hit</th><th>Exactitud</th><th class="right">Dias con Conteo</th></tr></thead>
+    <tbody id="tb-bodegas"></tbody>
+  </table></div>
+</div>
+
+<script src="conteo_data.js"></script>
+<script>
+(function(){
+  const D = window.CONTEO_DATA || {generado:'-',resumen:[],misses:[],hoy:[]};
+  document.getElementById('ts').textContent = D.generado;
+
+  // --- Helpers ---
+  const fmt = n => n == null ? '-' : Number(n).toLocaleString('es-GT');
+  const pctClass = p => p >= 95 ? 'pct-high' : p >= 85 ? 'pct-mid' : 'pct-low';
+  const barColor = p => p >= 95 ? 'bar-green' : p >= 85 ? 'bar-orange' : 'bar-red';
+  const badge = hm => `<span class="badge badge-${hm.toLowerCase()}">${hm}</span>`;
+  const bar = pct => `<div class="bar-container"><div class="bar-fill ${barColor(pct)}" style="width:${Math.min(pct,100)}%"></div></div>`;
+
+  // --- KPIs ---
+  const hoyRows = D.hoy || [];
+  const res = D.resumen || [];
+  const totalUbic = res.reduce((s,r) => s + (r.Ubicaciones||0), 0);
+  const totalHits = res.reduce((s,r) => s + (r.Hits||0), 0);
+  const totalMisses = res.reduce((s,r) => s + (r.Misses||0), 0);
+  const pctGlobal = totalUbic ? ((totalHits/totalUbic)*100).toFixed(1) : 0;
+  const conteosHoy = [...new Set(hoyRows.map(r=>r.Conteo))].length;
+  const missesHoy = hoyRows.filter(r=>r.Hit_Miss==='Miss').length;
+  const bodegas = [...new Set(res.map(r=>r.Bodega))].length;
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="num">${conteosHoy}</div><div class="label">Conteos hoy</div></div>
+    <div class="kpi"><div class="num">${hoyRows.length}</div><div class="label">Ubicaciones hoy</div></div>
+    <div class="kpi ${missesHoy === 0 ? 'ok' : 'bad'}"><div class="num">${missesHoy}</div><div class="label">Misses hoy</div></div>
+    <div class="kpi ${parseFloat(pctGlobal) >= 95 ? 'ok' : parseFloat(pctGlobal) >= 85 ? 'warn' : 'bad'}"><div class="num">${pctGlobal}%</div><div class="label">Exactitud 30d</div></div>
+    <div class="kpi"><div class="num">${res.length}</div><div class="label">Conteos 30d</div></div>
+    <div class="kpi"><div class="num">${bodegas}</div><div class="label">Bodegas</div></div>
+  `;
+
+  // --- Tabs ---
+  document.getElementById('tabbar').addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (!t) return;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('p-'+t.dataset.tab).classList.add('active');
+  });
+
+  // --- Populate filters ---
+  function fillSelect(id, values) {
+    const sel = document.getElementById(id);
+    const sorted = [...values].sort();
+    sorted.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+  }
+  fillSelect('f-hoy-conteo', [...new Set(hoyRows.map(r=>r.Conteo))]);
+  fillSelect('f-hoy-pasillo', [...new Set(hoyRows.map(r=>r.Pasillo))]);
+  fillSelect('f-res-bodega', [...new Set(res.map(r=>r.Bodega))]);
+  fillSelect('f-res-user', [...new Set(res.map(r=>r.Usuario))]);
+  fillSelect('f-miss-bodega', [...new Set((D.misses||[]).map(r=>r.Bodega))]);
+  fillSelect('f-miss-casa', [...new Set((D.misses||[]).map(r=>r.Casa).filter(Boolean))]);
+  fillSelect('f-usr-bodega', [...new Set(res.map(r=>r.Bodega))]);
+
+  // --- Render HOY ---
+  function renderHoy() {
+    const fc = document.getElementById('f-hoy-conteo').value;
+    const fp = document.getElementById('f-hoy-pasillo').value;
+    const fh = document.getElementById('f-hoy-hm').value;
+    let rows = hoyRows;
+    if (fc) rows = rows.filter(r => String(r.Conteo) === fc);
+    if (fp) rows = rows.filter(r => r.Pasillo === fp);
+    if (fh) rows = rows.filter(r => r.Hit_Miss === fh);
+
+    const tb = document.getElementById('tb-hoy');
+    if (rows.length === 0) { tb.innerHTML = ''; document.getElementById('empty-hoy').style.display = ''; return; }
+    document.getElementById('empty-hoy').style.display = 'none';
+    tb.innerHTML = rows.map(r => `<tr>
+      <td>${r.Conteo}</td><td>${r.Pasillo}</td><td>${r.Location_id}</td>
+      <td>${r.ItemCode}</td><td>${r.ItemName||''}</td><td>${r.Casa||''}</td><td>${r.Usuario}</td>
+      <td class="right">${fmt(r.Cant_Sistema)}</td><td class="right">${fmt(r.Conteo_A)}</td>
+      <td class="right">${r.Conteo_B ? fmt(r.Conteo_B) : '-'}</td>
+      <td class="right" style="font-weight:700;color:${r.Diferencia!==0?'var(--rojo)':'var(--verde)'}">${fmt(r.Diferencia)}</td>
+      <td class="center">${badge(r.Hit_Miss)}</td>
+    </tr>`).join('');
+  }
+  document.getElementById('f-hoy-conteo').addEventListener('change', renderHoy);
+  document.getElementById('f-hoy-pasillo').addEventListener('change', renderHoy);
+  document.getElementById('f-hoy-hm').addEventListener('change', renderHoy);
+  renderHoy();
+
+  // --- Render RESUMEN ---
+  function renderResumen() {
+    const fb = document.getElementById('f-res-bodega').value;
+    const fu = document.getElementById('f-res-user').value;
+    let rows = res;
+    if (fb) rows = rows.filter(r => r.Bodega === fb);
+    if (fu) rows = rows.filter(r => r.Usuario === fu);
+    document.getElementById('tb-resumen').innerHTML = rows.map(r => {
+      const p = r.Ubicaciones ? ((r.Hits/r.Ubicaciones)*100).toFixed(1) : 0;
+      return `<tr>
+        <td>${r.Fecha}</td><td>${r.Conteo}</td><td>${r.Bodega}</td><td>${r.Pasillos}</td>
+        <td class="right">${r.Ubicaciones}</td><td>${r.Usuario}</td>
+        <td class="right">${r.Hits}</td><td class="right">${r.Misses}</td>
+        <td class="right badge-pct ${pctClass(p)}">${p}%</td>
+        <td style="min-width:80px">${bar(p)}</td>
+        <td class="right" style="color:${r.Dif_Total!==0?'var(--rojo)':'inherit'}">${fmt(r.Dif_Total)}</td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('f-res-bodega').addEventListener('change', renderResumen);
+  document.getElementById('f-res-user').addEventListener('change', renderResumen);
+  renderResumen();
+
+  // --- Render MISSES ---
+  function renderMisses() {
+    const fb = document.getElementById('f-miss-bodega').value;
+    const fc = document.getElementById('f-miss-casa').value;
+    let rows = D.misses || [];
+    if (fb) rows = rows.filter(r => r.Bodega === fb);
+    if (fc) rows = rows.filter(r => r.Casa === fc);
+    document.getElementById('tb-misses').innerHTML = rows.map(r => `<tr>
+      <td>${r.Fecha}</td><td>${r.Conteo}</td><td>${r.Bodega}</td><td>${r.Location_id}</td>
+      <td>${r.ItemCode}</td><td>${r.ItemName||''}</td><td>${r.Casa||''}</td><td>${r.Usuario}</td>
+      <td class="right">${fmt(r.Cant_Sistema)}</td><td class="right">${fmt(r.Conteo_A)}</td>
+      <td class="right" style="font-weight:700;color:var(--rojo)">${fmt(r.Diferencia)}</td>
+    </tr>`).join('');
+  }
+  document.getElementById('f-miss-bodega').addEventListener('change', renderMisses);
+  document.getElementById('f-miss-casa').addEventListener('change', renderMisses);
+  renderMisses();
+
+  // --- Render USUARIOS ---
+  function renderUsuarios() {
+    const fb = document.getElementById('f-usr-bodega').value;
+    let rows = res;
+    if (fb) rows = rows.filter(r => r.Bodega === fb);
+    const map = {};
+    rows.forEach(r => {
+      const k = r.Usuario + '|' + r.Bodega;
+      if (!map[k]) map[k] = {Usuario:r.Usuario, Bodega:r.Bodega, Conteos:0, Ubic:0, Hits:0, Misses:0};
+      map[k].Conteos++;
+      map[k].Ubic += r.Ubicaciones||0;
+      map[k].Hits += r.Hits||0;
+      map[k].Misses += r.Misses||0;
+    });
+    const arr = Object.values(map).sort((a,b) => {
+      const pa = a.Ubic ? (a.Hits/a.Ubic)*100 : 0;
+      const pb = b.Ubic ? (b.Hits/b.Ubic)*100 : 0;
+      return pa - pb;
+    });
+    document.getElementById('tb-usuarios').innerHTML = arr.map(r => {
+      const p = r.Ubic ? ((r.Hits/r.Ubic)*100).toFixed(1) : 0;
+      return `<tr>
+        <td style="font-weight:600">${r.Usuario}</td><td>${r.Bodega}</td>
+        <td class="right">${r.Conteos}</td><td class="right">${fmt(r.Ubic)}</td>
+        <td class="right">${fmt(r.Hits)}</td><td class="right">${fmt(r.Misses)}</td>
+        <td class="right badge-pct ${pctClass(p)}">${p}%</td>
+        <td style="min-width:80px">${bar(p)}</td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('f-usr-bodega').addEventListener('change', renderUsuarios);
+  renderUsuarios();
+
+  // --- Render BODEGAS ---
+  (function renderBodegas() {
+    const map = {};
+    res.forEach(r => {
+      if (!map[r.Bodega]) map[r.Bodega] = {Bodega:r.Bodega, Conteos:0, Ubic:0, Hits:0, Misses:0, Dias:new Set()};
+      map[r.Bodega].Conteos++;
+      map[r.Bodega].Ubic += r.Ubicaciones||0;
+      map[r.Bodega].Hits += r.Hits||0;
+      map[r.Bodega].Misses += r.Misses||0;
+      map[r.Bodega].Dias.add(r.Fecha);
+    });
+    const arr = Object.values(map).sort((a,b) => b.Ubic - a.Ubic);
+    document.getElementById('tb-bodegas').innerHTML = arr.map(r => {
+      const p = r.Ubic ? ((r.Hits/r.Ubic)*100).toFixed(1) : 0;
+      return `<tr>
+        <td style="font-weight:600">${r.Bodega}</td>
+        <td class="right">${r.Conteos}</td><td class="right">${fmt(r.Ubic)}</td>
+        <td class="right">${fmt(r.Hits)}</td><td class="right">${fmt(r.Misses)}</td>
+        <td class="right badge-pct ${pctClass(p)}">${p}%</td>
+        <td style="min-width:80px">${bar(p)}</td>
+        <td class="right">${r.Dias.size}</td>
+      </tr>`;
+    }).join('');
+  })();
+})();
+</script>
+</body>
+</html>

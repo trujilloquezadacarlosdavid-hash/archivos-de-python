@@ -1,0 +1,114 @@
+<#
+  CONTEOS CICLICOS KORBER - Extractor SQL -> conteo_data.js
+  Fuente: LOGISTICA.V_KR_CONTEO_CICLOS_INVENTARIO (172.16.5.43/IN_E)
+#>
+$ErrorActionPreference = 'Stop'
+$DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+$connStr = 'Server=172.16.5.43;Database=IN_E;Integrated Security=True;Connection Timeout=15'
+$conn = New-Object System.Data.SqlClient.SqlConnection($connStr)
+$conn.Open()
+Write-Host "SQL conectado"
+
+# --- Resumen por conteo (ultimos 30 dias) ---
+$cmd = $conn.CreateCommand()
+$cmd.CommandTimeout = 60
+$cmd.CommandText = @'
+SELECT
+  CONVERT(VARCHAR(10), Fecha, 120) as Fecha,
+  Conteo,
+  Bodega,
+  COUNT(DISTINCT Pasillo) as Pasillos,
+  COUNT(*) as Ubicaciones,
+  Usuario,
+  SUM(CASE WHEN Hit_Miss='Hit' THEN 1 ELSE 0 END) as Hits,
+  SUM(CASE WHEN Hit_Miss='Miss' THEN 1 ELSE 0 END) as Misses,
+  CAST(ROUND(100.0 * SUM(CASE WHEN Hit_Miss='Hit' THEN 1 ELSE 0 END) / NULLIF(COUNT(*),0), 1) AS DECIMAL(5,1)) as PctHit,
+  CAST(SUM(ISNULL(Diferencia,0)) AS BIGINT) as Dif_Total,
+  MIN(Hora) as Hora_Ini,
+  MAX(Hora) as Hora_Fin
+FROM LOGISTICA.V_KR_CONTEO_CICLOS_INVENTARIO
+WHERE Fecha >= DATEADD(DAY, -30, GETDATE())
+GROUP BY CONVERT(VARCHAR(10), Fecha, 120), Conteo, Bodega, Usuario
+ORDER BY Fecha DESC, Conteo DESC
+'@
+$da = New-Object System.Data.SqlClient.SqlDataAdapter($cmd)
+$dtResumen = New-Object System.Data.DataTable
+[void]$da.Fill($dtResumen)
+Write-Host "  Resumen: $($dtResumen.Rows.Count) filas"
+
+# --- Detalle de Misses (ultimos 30 dias) ---
+$cmd2 = $conn.CreateCommand()
+$cmd2.CommandTimeout = 60
+$cmd2.CommandText = @'
+SELECT
+  CONVERT(VARCHAR(10), Fecha, 120) as Fecha,
+  Conteo, Bodega, Pasillo, Location_id,
+  ItemCode, ItemName, Casa, Usuario,
+  CAST(Cant_Sistema AS BIGINT) as Cant_Sistema,
+  CAST(Conteo_A AS BIGINT) as Conteo_A,
+  CAST(ISNULL(Conteo_B,0) AS BIGINT) as Conteo_B,
+  CAST(Diferencia AS BIGINT) as Diferencia,
+  Hora, Hit_Miss
+FROM LOGISTICA.V_KR_CONTEO_CICLOS_INVENTARIO
+WHERE Fecha >= DATEADD(DAY, -30, GETDATE()) AND Hit_Miss = 'Miss'
+ORDER BY Fecha DESC, Conteo DESC, ABS(Diferencia) DESC
+'@
+$da2 = New-Object System.Data.SqlClient.SqlDataAdapter($cmd2)
+$dtMisses = New-Object System.Data.DataTable
+[void]$da2.Fill($dtMisses)
+Write-Host "  Misses: $($dtMisses.Rows.Count) filas"
+
+# --- Detalle completo de HOY ---
+$cmd3 = $conn.CreateCommand()
+$cmd3.CommandTimeout = 60
+$cmd3.CommandText = @'
+SELECT
+  CONVERT(VARCHAR(10), Fecha, 120) as Fecha,
+  Conteo, Bodega, Pasillo, Location_id,
+  ItemCode, ItemName, Casa, Usuario,
+  CAST(Cant_Sistema AS BIGINT) as Cant_Sistema,
+  CAST(Conteo_A AS BIGINT) as Conteo_A,
+  CAST(ISNULL(Conteo_B,0) AS BIGINT) as Conteo_B,
+  CAST(Diferencia AS BIGINT) as Diferencia,
+  Hora, Hit_Miss
+FROM LOGISTICA.V_KR_CONTEO_CICLOS_INVENTARIO
+WHERE Fecha = CAST(GETDATE() AS DATE)
+ORDER BY Conteo, Pasillo, Location_id
+'@
+$da3 = New-Object System.Data.SqlClient.SqlDataAdapter($cmd3)
+$dtHoy = New-Object System.Data.DataTable
+[void]$da3.Fill($dtHoy)
+Write-Host "  Hoy: $($dtHoy.Rows.Count) filas"
+
+$conn.Close()
+
+# --- Convertir a JSON ---
+function ConvertTable($dt) {
+    $rows = @()
+    foreach ($r in $dt.Rows) {
+        $obj = @{}
+        foreach ($c in $dt.Columns) {
+            $v = $r[$c.ColumnName]
+            if ($v -is [System.DBNull]) { $obj[$c.ColumnName] = $null }
+            else { $obj[$c.ColumnName] = $v }
+        }
+        $rows += $obj
+    }
+    return $rows
+}
+
+$data = @{
+    generado = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+    resumen  = ConvertTable $dtResumen
+    misses   = ConvertTable $dtMisses
+    hoy      = ConvertTable $dtHoy
+}
+
+$json = $data | ConvertTo-Json -Depth 5 -Compress
+$outFile = Join-Path $DIR 'conteo_data.js'
+[System.IO.File]::WriteAllText($outFile, "window.CONTEO_DATA = $json;`n", [System.Text.Encoding]::UTF8)
+
+$sizeKB = [math]::Round((Get-Item $outFile).Length / 1024, 1)
+Write-Host "OK -> conteo_data.js ($sizeKB KB)"
+Write-Host "     Resumen: $($dtResumen.Rows.Count)  Misses: $($dtMisses.Rows.Count)  Hoy: $($dtHoy.Rows.Count)"
