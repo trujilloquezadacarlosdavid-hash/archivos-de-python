@@ -122,6 +122,9 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     <label>Conteo:</label><select id="f-hoy-conteo"><option value="">Todos</option></select>
     <label>Pasillo:</label><select id="f-hoy-pasillo"><option value="">Todos</option></select>
     <label>Hit/Miss:</label><select id="f-hoy-hm"><option value="">Todos</option><option value="Hit">Hit</option><option value="Miss">Miss</option></select>
+    <label>Casa:</label><select id="f-hoy-casa"><option value="">Todas</option></select>
+    <label>Usuario:</label><select id="f-hoy-user"><option value="">Todos</option></select>
+    <label>Articulo:</label><input id="f-hoy-art" type="text" placeholder="Buscar..." style="width:140px">
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo A</th><th class="right">Conteo B</th><th class="right">Diferencia</th><th class="center">Estado</th></tr></thead>
@@ -224,6 +227,8 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
   }
   fillSelect('f-hoy-conteo', [...new Set(hoyRows.map(r=>r.Conteo))]);
   fillSelect('f-hoy-pasillo', [...new Set(hoyRows.map(r=>r.Pasillo))]);
+  fillSelect('f-hoy-casa', [...new Set(hoyRows.map(r=>r.Casa).filter(Boolean))]);
+  fillSelect('f-hoy-user', [...new Set(hoyRows.map(r=>r.Usuario).filter(Boolean))]);
   fillSelect('f-res-bodega', [...new Set(res.map(r=>r.Bodega))]);
   fillSelect('f-res-user', [...new Set(res.map(r=>r.Usuario))]);
   fillSelect('f-miss-bodega', [...new Set((D.misses||[]).map(r=>r.Bodega))]);
@@ -236,9 +241,15 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     const fp = document.getElementById('f-hoy-pasillo').value;
     const fh = document.getElementById('f-hoy-hm').value;
     let rows = hoyRows;
+    const fca = document.getElementById('f-hoy-casa').value;
+    const fu = document.getElementById('f-hoy-user').value;
+    const fa = document.getElementById('f-hoy-art').value.toLowerCase().trim();
     if (fc) rows = rows.filter(r => String(r.Conteo) === fc);
     if (fp) rows = rows.filter(r => r.Pasillo === fp);
     if (fh) rows = rows.filter(r => r.Hit_Miss === fh);
+    if (fca) rows = rows.filter(r => r.Casa === fca);
+    if (fu) rows = rows.filter(r => r.Usuario === fu);
+    if (fa) rows = rows.filter(r => ((r.ItemCode||'')+(r.ItemName||'')).toLowerCase().includes(fa));
 
     const tb = document.getElementById('tb-hoy');
     if (rows.length === 0) { tb.innerHTML = ''; document.getElementById('empty-hoy').style.display = ''; return; }
@@ -255,6 +266,9 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
   document.getElementById('f-hoy-conteo').addEventListener('change', renderHoy);
   document.getElementById('f-hoy-pasillo').addEventListener('change', renderHoy);
   document.getElementById('f-hoy-hm').addEventListener('change', renderHoy);
+  document.getElementById('f-hoy-casa').addEventListener('change', renderHoy);
+  document.getElementById('f-hoy-user').addEventListener('change', renderHoy);
+  document.getElementById('f-hoy-art').addEventListener('input', renderHoy);
   renderHoy();
 
   // --- Render RESUMEN ---
