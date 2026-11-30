@@ -17,4 +17,6 @@ if errorlevel 1 (
 echo.
 echo Abriendo dashboard ...
 start "" "CONTEOS_CICLICOS.html"
+echo Iniciando loop de actualizacion cada 5 minutos ...
+start /min "" powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File "LOOP_EXTRACTOR.ps1"
 timeout /t 2 >nul

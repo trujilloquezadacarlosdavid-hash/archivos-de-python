@@ -81,6 +81,35 @@ $dtHoy = New-Object System.Data.DataTable
 [void]$da3.Fill($dtHoy)
 Write-Host "  Hoy: $($dtHoy.Rows.Count) filas"
 
+# --- Inventario ACTUAL para cruzar con conteos de hoy ---
+$cmd4 = $conn.CreateCommand()
+$cmd4.CommandTimeout = 60
+$cmd4.CommandText = @'
+SELECT
+  c.Conteo, c.Location_id, c.ItemCode,
+  CAST(c.Cant_Sistema AS BIGINT) as Cant_Sistema,
+  CAST(c.Conteo_A AS BIGINT) as Conteo_A,
+  CAST(c.Diferencia AS BIGINT) as Dif_Original,
+  CAST(ISNULL(inv.Qty_Actual, 0) AS BIGINT) as Inv_Actual,
+  CAST(ISNULL(inv.Asignado, 0) AS BIGINT) as Picking_Proceso,
+  CAST(c.Conteo_A - ISNULL(inv.Qty_Actual, 0) AS BIGINT) as Dif_Real
+FROM LOGISTICA.V_KR_CONTEO_CICLOS_INVENTARIO c
+LEFT JOIN (
+  SELECT Warehouse, Location, ItemCode,
+    SUM(Qty) as Qty_Actual,
+    SUM(AssignedQty) + SUM(PickedQty) as Asignado
+  FROM LOGISTICA.HJ_Inventory
+  GROUP BY Warehouse, Location, ItemCode
+) inv ON c.Location_id = inv.Location AND c.ItemCode = inv.ItemCode
+  AND c.Bodega = inv.Warehouse
+WHERE c.Fecha = CAST(GETDATE() AS DATE)
+ORDER BY c.Conteo, c.Location_id
+'@
+$da4 = New-Object System.Data.SqlClient.SqlDataAdapter($cmd4)
+$dtCruce = New-Object System.Data.DataTable
+[void]$da4.Fill($dtCruce)
+Write-Host "  Cruce inv actual: $($dtCruce.Rows.Count) filas"
+
 $conn.Close()
 
 # --- Convertir a JSON ---
@@ -103,6 +132,7 @@ $data = @{
     resumen  = ConvertTable $dtResumen
     misses   = ConvertTable $dtMisses
     hoy      = ConvertTable $dtHoy
+    cruce    = ConvertTable $dtCruce
 }
 
 $json = $data | ConvertTo-Json -Depth 5 -Compress
