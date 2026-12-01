@@ -45,11 +45,8 @@ foreach ($r in $hoy) {
     $picking = if ($c) { [long]$c.Picking_Proceso } else { 0 }
     $difReal = if ($c) { [long]$c.Dif_Real } else { $difOrig }
 
-    if ($difOrig -ne 0 -or $difReal -ne 0) {
-        $veredicto = 'Diferencia'
-        if ($difOrig -eq 0 -and $difReal -eq 0) { $veredicto = 'OK' }
-        elseif ($difOrig -ne 0 -and $difReal -eq 0) { $veredicto = 'Resuelto' }
-        elseif ($difReal -ne 0 -and $picking -gt 0) { $veredicto = 'Picking?' }
+    if ($difOrig -ne 0) {
+        $tipo = if ($difOrig -gt 0) { 'SOBRANTE' } else { 'FALTANTE' }
 
         $diferencias += [PSCustomObject]@{
             Conteo      = $r.Conteo
@@ -61,48 +58,36 @@ foreach ($r in $hoy) {
             Usuario     = $r.Usuario
             SistConteo  = [long]$r.Cant_Sistema
             ConteoA     = [long]$r.Conteo_A
-            InvActual   = $invActual
-            Picking     = $picking
-            DifOriginal = $difOrig
-            DifReal     = $difReal
-            Veredicto   = $veredicto
+            Diferencia  = $difOrig
+            Tipo        = $tipo
         }
     }
 }
 
-$missesReales = ($diferencias | Where-Object { $_.DifReal -ne 0 }).Count
-$resueltos = ($diferencias | Where-Object { $_.DifReal -eq 0 }).Count
+$faltantes = ($diferencias | Where-Object { $_.Diferencia -lt 0 }).Count
+$sobrantes = ($diferencias | Where-Object { $_.Diferencia -gt 0 }).Count
 $fechaCorta = (Get-Date).ToString('dd/MM/yyyy')
 
 function FmtNum($n) { if ($null -eq $n) { return '-' }; return '{0:N0}' -f [double]$n }
 
 $filas = ''
 foreach ($d in $diferencias) {
-    $colorDifOrig = if ($d.DifOriginal -ne 0) { 'color:#d64541;font-weight:600' } else { 'color:#1e8449' }
-    $colorDifReal = if ($d.DifReal -ne 0) { 'color:#d64541;font-weight:700' } else { 'color:#1e8449;font-weight:600' }
-    $bgVeredicto = switch ($d.Veredicto) {
-        'Diferencia' { 'background:#fdecea;color:#d64541' }
-        'Picking?'   { 'background:#fff3e0;color:#e67e22' }
-        'Resuelto'   { 'background:#e8f5e9;color:#1e8449' }
-        default      { '' }
-    }
+    $colorDif = if ($d.Diferencia -lt 0) { 'color:#d64541;font-weight:700' } else { 'color:#e67e22;font-weight:700' }
+    $bgTipo = if ($d.Tipo -eq 'FALTANTE') { 'background:#fdecea;color:#d64541' } else { 'background:#fff3e0;color:#e67e22' }
 
     $filas += @"
 <tr>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:center">$($d.Conteo)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db">$($d.Pasillo)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db">$($d.Ubicacion)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;font-size:12px">$($d.Articulo)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;font-size:12px">$($d.Descripcion)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db">$($d.Casa)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db">$($d.Usuario)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right">$(FmtNum $d.SistConteo)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right">$(FmtNum $d.ConteoA)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;font-weight:600">$(FmtNum $d.InvActual)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;color:#e67e22">$(if($d.Picking){FmtNum $d.Picking}else{'-'})</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;$colorDifOrig">$(FmtNum $d.DifOriginal)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;$colorDifReal">$(FmtNum $d.DifReal)</td>
-  <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:center"><span style="padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;$bgVeredicto">$($d.Veredicto)</span></td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;text-align:center">$($d.Conteo)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db">$($d.Pasillo)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;font-weight:600">$($d.Ubicacion)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;font-size:12px">$($d.Articulo)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;font-size:12px">$($d.Descripcion)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db">$($d.Casa)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db">$($d.Usuario)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;text-align:right">$(FmtNum $d.SistConteo)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;text-align:right">$(FmtNum $d.ConteoA)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;text-align:right;$colorDif">$(FmtNum $d.Diferencia)</td>
+  <td style="padding:8px 12px;border:1px solid #d1d5db;text-align:center"><span style="padding:4px 12px;border-radius:12px;font-size:12px;font-weight:700;$bgTipo">$($d.Tipo)</span></td>
 </tr>
 "@
 }
@@ -113,7 +98,7 @@ $html = @"
     <tr>
       <td style="border:none;padding:0">
         <div style="display:inline-block;width:6px;height:32px;background:#f5b400;border-radius:3px;vertical-align:middle;margin-right:10px"></div>
-        <span style="font-size:20px;font-weight:700;color:#0d2a6b;vertical-align:middle">Conteos Ciclicos — Diferencias Detectadas</span>
+        <span style="font-size:20px;font-weight:700;color:#0d2a6b;vertical-align:middle">Conteos Ciclicos - Diferencias Detectadas</span>
         <br><span style="font-size:13px;color:#6b7280">$fechaCorta &nbsp;|&nbsp; Generado: $fecha &nbsp;|&nbsp; Fuente: Korber One</span>
       </td>
     </tr>
@@ -132,13 +117,13 @@ $html = @"
       </td>
       <td style="border:none;width:8px"></td>
       <td style="border:none;padding:8px 16px;background:#d64541;color:white;border-radius:6px;text-align:center;width:25%">
-        <div style="font-size:22px;font-weight:700">$missesReales</div>
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:0.85">Diferencias Reales</div>
+        <div style="font-size:22px;font-weight:700">$faltantes</div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:0.85">Faltantes</div>
       </td>
       <td style="border:none;width:8px"></td>
-      <td style="border:none;padding:8px 16px;background:#1e8449;color:white;border-radius:6px;text-align:center;width:25%">
-        <div style="font-size:22px;font-weight:700">$resueltos</div>
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:0.85">Resueltos</div>
+      <td style="border:none;padding:8px 16px;background:#e67e22;color:white;border-radius:6px;text-align:center;width:25%">
+        <div style="font-size:22px;font-weight:700">$sobrantes</div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:0.85">Sobrantes</div>
       </td>
     </tr>
   </table>
@@ -146,20 +131,17 @@ $html = @"
   <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #d1d5db">
     <thead>
       <tr style="background:#0d2a6b;color:white">
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Conteo</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Pasillo</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Ubicacion</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Articulo</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Descripcion</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Casa</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Usuario</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Sist.</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Conteo</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Inv. Actual</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Picking</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Dif Orig</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Dif Real</th>
-        <th style="padding:10px;border:1px solid #0d2a6b;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Veredicto</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Conteo</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Pasillo</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Ubicacion</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Articulo</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Descripcion</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Casa</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Usuario</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Sistema</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Conteo</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Diferencia</th>
+        <th style="padding:10px 12px;border:1px solid #0d2a6b;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Tipo</th>
       </tr>
     </thead>
     <tbody>
@@ -177,7 +159,7 @@ if ($diferencias.Count -eq 0) {
     $html = @"
 <div style="font-family:Calibri,Arial,sans-serif;max-width:800px;margin:0 auto;text-align:center;padding:40px">
   <div style="display:inline-block;width:6px;height:32px;background:#f5b400;border-radius:3px;vertical-align:middle;margin-right:10px"></div>
-  <span style="font-size:20px;font-weight:700;color:#0d2a6b;vertical-align:middle">Conteos Ciclicos — Sin Diferencias</span>
+  <span style="font-size:20px;font-weight:700;color:#0d2a6b;vertical-align:middle">Conteos Ciclicos - Sin Diferencias</span>
   <p style="font-size:14px;color:#6b7280;margin-top:16px">Todas las $totalUbic ubicaciones contadas el dia $fechaCorta cuadraron correctamente.</p>
   <p style="font-size:13px;color:#1e8449;font-weight:600">Exactitud: $pctHit%</p>
 </div>
@@ -185,7 +167,8 @@ if ($diferencias.Count -eq 0) {
 }
 
 $conteos = ($diferencias | Select-Object -ExpandProperty Conteo -Unique) -join ', '
-$subject = "Conteos Ciclicos $fechaCorta - $missesReales diferencia(s) detectada(s)"
+$totalDifs = $diferencias.Count
+$subject = "Conteos Ciclicos $fechaCorta - $totalDifs diferencia(s) detectada(s)"
 if ($diferencias.Count -eq 0) {
     $subject = "Conteos Ciclicos $fechaCorta - Sin diferencias"
 }

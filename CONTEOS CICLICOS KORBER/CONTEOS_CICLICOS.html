@@ -264,7 +264,9 @@ function generarCorreo() {
   // Calcular misses reales vs picking
   const cruce = D.cruce || [];
   let missesReales = 0, missesResueltos = 0;
-  hoyRows.filter(r=>r.Hit_Miss==='Miss').forEach(r => {
+  hoyRows.forEach(r => {
+    const difOrig = r.Diferencia || 0;
+    if (difOrig === 0) return;
     const key = r.Conteo + '|' + r.Location_id + '|' + r.ItemCode;
     const c = cruceMap[key];
     if (c && c.Dif_Real === 0) missesResueltos++;
@@ -334,16 +336,14 @@ function generarCorreo() {
       const difReal = c.Dif_Real != null ? c.Dif_Real : difOrig;
 
       let veredicto, vClass;
-      if (difOrig === 0 && difReal === 0) {
+      if (difOrig === 0) {
         veredicto = 'OK'; vClass = 'dif-ok';
       } else if (difOrig !== 0 && difReal === 0) {
         veredicto = 'Resuelto'; vClass = 'dif-ok';
-      } else if (difReal !== 0 && picking > 0) {
+      } else if (difOrig !== 0 && picking > 0) {
         veredicto = 'Picking?'; vClass = 'dif-picking';
-      } else if (difReal !== 0) {
-        veredicto = 'Diferencia'; vClass = 'dif-real';
       } else {
-        veredicto = 'OK'; vClass = 'dif-ok';
+        veredicto = 'Diferencia'; vClass = 'dif-real';
       }
 
       return `<tr>
