@@ -143,6 +143,7 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
   <div class="tab" data-tab="misses">Misses</div>
   <div class="tab" data-tab="usuarios">Usuarios</div>
   <div class="tab" data-tab="bodegas">Bodegas</div>
+  <div class="tab" data-tab="seguimiento" style="color:var(--rojo);font-weight:700">Seguimiento</div>
 </div>
 
 <!-- HOY -->
@@ -156,7 +157,7 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     <label>Articulo:</label><input id="f-hoy-art" type="text" placeholder="Buscar..." style="width:140px">
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sist. Conteo</th><th class="right">Conteo A</th><th class="right">Inv. Actual</th><th class="right">Picking</th><th class="right">Dif Original</th><th class="right">Dif Real</th><th class="center">Veredicto</th></tr></thead>
+    <thead><tr><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo Final</th><th class="right">Inv. Actual</th><th class="right">Picking</th><th class="right">Dif Final</th><th class="right">Dif Real</th><th class="center">Veredicto</th><th class="center">Fuente</th></tr></thead>
     <tbody id="tb-hoy"></tbody>
   </table></div>
   <div class="empty" id="empty-hoy" style="display:none">No hay conteos cerrados de hoy. Borra conteos en Korber One para que aparezcan aqui.</div>
@@ -181,7 +182,7 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     <label>Casa:</label><select id="f-miss-casa"><option value="">Todas</option></select>
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Fecha</th><th>Conteo</th><th>Bodega</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo A</th><th class="right">Diferencia</th></tr></thead>
+    <thead><tr><th>Fecha</th><th>Conteo</th><th>Bodega</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo Final</th><th class="right">Dif Final</th><th class="center">Fuente</th></tr></thead>
     <tbody id="tb-misses"></tbody>
   </table></div>
 </div>
@@ -205,16 +206,41 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
   </table></div>
 </div>
 
+<!-- SEGUIMIENTO -->
+<div class="panel" id="p-seguimiento">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px">
+    <div class="kpi" style="border-left-color:var(--rojo)"><div class="kpi-val" id="seg-abiertas">0</div><div class="kpi-label">Abiertas</div></div>
+    <div class="kpi" style="border-left-color:var(--verde)"><div class="kpi-val" id="seg-resueltas">0</div><div class="kpi-label">Resueltas</div></div>
+    <div class="kpi" style="border-left-color:var(--naranja)"><div class="kpi-val" id="seg-criticas">0</div><div class="kpi-label">Criticas (&gt;3 dias)</div></div>
+    <div class="kpi" style="border-left-color:var(--azul)"><div class="kpi-val" id="seg-promedio">0</div><div class="kpi-label">Prom. Dias Abierta</div></div>
+  </div>
+  <div class="filters">
+    <label>Status:</label><select id="f-seg-status"><option value="">Todos</option><option value="Abierta">Abierta</option><option value="Resuelto">Resuelto</option></select>
+    <label>Casa:</label><select id="f-seg-casa"><option value="">Todas</option></select>
+    <label>Pasillo:</label><select id="f-seg-pasillo"><option value="">Todos</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fecha</th><th class="center">Dias</th><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Dif Final</th><th class="right">Inv Actual</th><th class="right">Dif Real</th><th class="center">Status</th><th class="center">Fuente</th></tr></thead>
+    <tbody id="tb-seguimiento"></tbody>
+  </table></div>
+</div>
+
 <script>
 function generarCorreo() {
   var btn = document.querySelector('.btn-correo');
   btn.textContent = 'Generando...';
   btn.disabled = true;
-  try {
-    var batPath = decodeURIComponent(location.href).replace('CONTEOS_CICLICOS.html','CORREO_DIFERENCIAS.bat');
-    window.open(batPath, '_blank');
-  } catch(e) {}
-  setTimeout(function(){ btn.innerHTML = '&#9993; Generar Correo'; btn.disabled = false; }, 3000);
+  fetch('http://localhost:8787/correo', {mode:'no-cors'})
+    .then(function(){
+      btn.textContent = 'Borrador creado en Outlook';
+      btn.style.background = '#1e8449';
+      setTimeout(function(){ btn.innerHTML = '&#9993; Generar Correo'; btn.disabled = false; btn.style.background = ''; }, 4000);
+    })
+    .catch(function(){
+      btn.textContent = 'Error - ejecuta CORREO_DIFERENCIAS.bat';
+      btn.style.background = '#d64541';
+      setTimeout(function(){ btn.innerHTML = '&#9993; Generar Correo'; btn.disabled = false; btn.style.background = ''; }, 5000);
+    });
 }
 </script>
 <script src="conteo_data.js"></script>
@@ -258,15 +284,15 @@ function generarCorreo() {
   const totalMisses = res.reduce((s,r) => s + (r.Misses||0), 0);
   const pctGlobal = totalUbic ? ((totalHits/totalUbic)*100).toFixed(1) : 0;
   const conteosHoy = [...new Set(hoyRows.map(r=>r.Conteo))].length;
-  const missesHoy = hoyRows.filter(r=>r.Hit_Miss==='Miss').length;
+  const missesHoy = hoyRows.filter(r=>(r.Dif_Final != null ? r.Dif_Final : r.Diferencia) !== 0).length;
   const bodegas = [...new Set(res.map(r=>r.Bodega))].length;
 
   // Calcular misses reales vs picking
   const cruce = D.cruce || [];
   let missesReales = 0, missesResueltos = 0;
   hoyRows.forEach(r => {
-    const difOrig = r.Diferencia || 0;
-    if (difOrig === 0) return;
+    const difFinal = r.Dif_Final != null ? r.Dif_Final : (r.Diferencia || 0);
+    if (difFinal === 0) return;
     const key = r.Conteo + '|' + r.Location_id + '|' + r.ItemCode;
     const c = cruceMap[key];
     if (c && c.Dif_Real === 0) missesResueltos++;
@@ -332,15 +358,19 @@ function generarCorreo() {
       const c = cruceMap[key] || {};
       const invActual = c.Inv_Actual != null ? c.Inv_Actual : null;
       const picking = c.Picking_Proceso || 0;
-      const difOrig = r.Diferencia || 0;
-      const difReal = c.Dif_Real != null ? c.Dif_Real : difOrig;
+      const difFinal = r.Dif_Final != null ? r.Dif_Final : (r.Diferencia || 0);
+      const conteoFinal = r.Conteo_Final != null ? r.Conteo_Final : r.Conteo_A;
+      const conteoB = r.Conteo_B || 0;
+      const difReal = c.Dif_Real != null ? c.Dif_Real : difFinal;
+      const fuente = conteoB !== 0 ? 'Reconteo' : '1er Conteo';
+      const fuenteClass = conteoB !== 0 ? 'background:#eaf2fd;color:#0d2a6b' : 'background:#f3f4f6;color:#6b7280';
 
       let veredicto, vClass;
-      if (difOrig === 0) {
+      if (difFinal === 0) {
         veredicto = 'OK'; vClass = 'dif-ok';
-      } else if (difOrig !== 0 && difReal === 0) {
+      } else if (difFinal !== 0 && difReal === 0) {
         veredicto = 'Resuelto'; vClass = 'dif-ok';
-      } else if (difOrig !== 0 && picking > 0) {
+      } else if (difFinal !== 0 && picking > 0) {
         veredicto = 'Picking?'; vClass = 'dif-picking';
       } else {
         veredicto = 'Diferencia'; vClass = 'dif-real';
@@ -349,12 +379,13 @@ function generarCorreo() {
       return `<tr>
       <td>${r.Conteo}</td><td>${r.Pasillo}</td><td>${r.Location_id}</td>
       <td>${r.ItemCode}</td><td>${r.ItemName||''}</td><td>${r.Casa||''}</td><td>${r.Usuario}</td>
-      <td class="right">${fmt(r.Cant_Sistema)}</td><td class="right">${fmt(r.Conteo_A)}</td>
+      <td class="right">${fmt(r.Cant_Sistema)}</td><td class="right">${fmt(conteoFinal)}</td>
       <td class="right" style="font-weight:600">${invActual != null ? fmt(invActual) : '-'}</td>
       <td class="right" style="color:var(--naranja)">${picking ? fmt(picking) : '-'}</td>
-      <td class="right" style="color:${difOrig!==0?'var(--rojo)':'var(--verde)'}">${fmt(difOrig)}</td>
+      <td class="right" style="color:${difFinal!==0?'var(--rojo)':'var(--verde)'}">${fmt(difFinal)}</td>
       <td class="right" style="font-weight:700;color:${difReal!==0?'var(--rojo)':'var(--verde)'}">${fmt(difReal)}</td>
       <td class="center"><span class="${vClass}">${veredicto}</span></td>
+      <td class="center"><span style="padding:3px 8px;border-radius:10px;font-size:11px;font-weight:600;${fuenteClass}">${fuente}</span></td>
     </tr>`;
     }).join('');
   }
@@ -396,12 +427,19 @@ function generarCorreo() {
     let rows = D.misses || [];
     if (fb) rows = rows.filter(r => r.Bodega === fb);
     if (fc) rows = rows.filter(r => r.Casa === fc);
-    document.getElementById('tb-misses').innerHTML = rows.map(r => `<tr>
+    document.getElementById('tb-misses').innerHTML = rows.map(r => {
+      const conteoFinal = r.Conteo_Final != null ? r.Conteo_Final : r.Conteo_A;
+      const difFinal = r.Dif_Final != null ? r.Dif_Final : r.Diferencia;
+      const conteoB = r.Conteo_B || 0;
+      const fuente = conteoB !== 0 ? 'Reconteo' : '1er Conteo';
+      const fuenteStyle = conteoB !== 0 ? 'background:#eaf2fd;color:#0d2a6b' : 'background:#f3f4f6;color:#6b7280';
+      return `<tr>
       <td>${r.Fecha}</td><td>${r.Conteo}</td><td>${r.Bodega}</td><td>${r.Location_id}</td>
       <td>${r.ItemCode}</td><td>${r.ItemName||''}</td><td>${r.Casa||''}</td><td>${r.Usuario}</td>
-      <td class="right">${fmt(r.Cant_Sistema)}</td><td class="right">${fmt(r.Conteo_A)}</td>
-      <td class="right" style="font-weight:700;color:var(--rojo)">${fmt(r.Diferencia)}</td>
-    </tr>`).join('');
+      <td class="right">${fmt(r.Cant_Sistema)}</td><td class="right">${fmt(conteoFinal)}</td>
+      <td class="right" style="font-weight:700;color:${difFinal!==0?'var(--rojo)':'var(--verde)'}">${fmt(difFinal)}</td>
+      <td class="center"><span style="padding:3px 8px;border-radius:10px;font-size:11px;font-weight:600;${fuenteStyle}">${fuente}</span></td>
+    </tr>`;}).join('');
   }
   document.getElementById('f-miss-bodega').addEventListener('change', renderMisses);
   document.getElementById('f-miss-casa').addEventListener('change', renderMisses);
@@ -464,6 +502,70 @@ function generarCorreo() {
       </tr>`;
     }).join('');
   })();
+
+  // --- SEGUIMIENTO ---
+  const seg = D.seguimiento || [];
+  const segAbiertas = seg.filter(r => r.Status === 'Abierta');
+  const segResueltas = seg.filter(r => r.Status === 'Resuelto');
+  const segCriticas = segAbiertas.filter(r => (r.Dias||0) > 3);
+  const promDias = segAbiertas.length ? (segAbiertas.reduce((s,r) => s + (r.Dias||0), 0) / segAbiertas.length).toFixed(1) : '0';
+
+  document.getElementById('seg-abiertas').textContent = segAbiertas.length;
+  document.getElementById('seg-resueltas').textContent = segResueltas.length;
+  document.getElementById('seg-criticas').textContent = segCriticas.length;
+  document.getElementById('seg-promedio').textContent = promDias;
+
+  // Populate filters
+  const segCasas = [...new Set(seg.map(r => r.Casa).filter(Boolean))].sort();
+  const segPasillos = [...new Set(seg.map(r => r.Pasillo).filter(Boolean))].sort();
+  const fSegCasa = document.getElementById('f-seg-casa');
+  const fSegPasillo = document.getElementById('f-seg-pasillo');
+  const fSegStatus = document.getElementById('f-seg-status');
+  segCasas.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; fSegCasa.appendChild(o); });
+  segPasillos.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; fSegPasillo.appendChild(o); });
+
+  function renderSeguimiento() {
+    const sCasa = fSegCasa.value, sPas = fSegPasillo.value, sSt = fSegStatus.value;
+    const rows = seg.filter(r => {
+      if (sCasa && r.Casa !== sCasa) return false;
+      if (sPas && r.Pasillo !== sPas) return false;
+      if (sSt && r.Status !== sSt) return false;
+      return true;
+    });
+    document.getElementById('tb-seguimiento').innerHTML = rows.map(r => {
+      const dias = r.Dias || 0;
+      let semaforo, sColor;
+      if (r.Status === 'Resuelto') { semaforo = 'Resuelto'; sColor = 'background:#e8f5e9;color:#1e8449'; }
+      else if (dias > 3) { semaforo = dias + 'd'; sColor = 'background:#fdecea;color:#d64541'; }
+      else { semaforo = dias + 'd'; sColor = 'background:#fff3e0;color:#e67e22'; }
+      const difFinal = r.Dif_Final != null ? r.Dif_Final : (r.Dif_Original||0);
+      const conteoB = r.Conteo_B || 0;
+      const fuente = conteoB !== 0 ? 'Reconteo' : '1er Conteo';
+      const fuenteStyle = conteoB !== 0 ? 'background:#eaf2fd;color:#0d2a6b' : 'background:#f3f4f6;color:#6b7280';
+      const difColor = difFinal < 0 ? 'color:#d64541;font-weight:700' : 'color:#e67e22;font-weight:700';
+      const drColor = (r.Dif_Real||0) === 0 ? 'color:#1e8449;font-weight:600' : 'color:#d64541;font-weight:700';
+      return `<tr>
+        <td>${r.Fecha}</td>
+        <td class="center"><span style="padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;${sColor}">${semaforo}</span></td>
+        <td class="center">${r.Conteo}</td>
+        <td>${r.Pasillo||''}</td>
+        <td style="font-weight:600">${r.Location_id}</td>
+        <td style="font-size:12px">${r.ItemCode}</td>
+        <td style="font-size:12px">${r.ItemName||''}</td>
+        <td>${r.Casa||''}</td>
+        <td>${r.Usuario||''}</td>
+        <td class="right" style="${difColor}">${fmt(difFinal)}</td>
+        <td class="right" style="font-weight:600">${fmt(r.Inv_Actual)}</td>
+        <td class="right" style="${drColor}">${fmt(r.Dif_Real)}</td>
+        <td class="center"><span style="padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;${r.Status==='Resuelto'?'background:#e8f5e9;color:#1e8449':'background:#fdecea;color:#d64541'}">${r.Status}</span></td>
+        <td class="center"><span style="padding:3px 8px;border-radius:10px;font-size:11px;font-weight:600;${fuenteStyle}">${fuente}</span></td>
+      </tr>`;
+    }).join('');
+  }
+  fSegCasa.addEventListener('change', renderSeguimiento);
+  fSegPasillo.addEventListener('change', renderSeguimiento);
+  fSegStatus.addEventListener('change', renderSeguimiento);
+  renderSeguimiento();
 })();
 </script>
 </body>
