@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Conteos Ciclicos Korber</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -48,10 +51,10 @@ h2{font-size:1.15rem;font-weight:600;margin-bottom:12px}
 
 /* Tables */
 .table-wrap{overflow-x:auto;background:var(--blanco);border-radius:var(--radius);box-shadow:var(--shadow)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.84rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.78rem}
 thead{background:var(--azul);color:var(--blanco)}
-th{padding:10px 12px;text-align:left;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-td{padding:9px 12px;border-bottom:1px solid var(--gris-claro)}
+th{padding:7px 6px;text-align:left;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+td{padding:6px 6px;border-bottom:1px solid var(--gris-claro)}
 tr:last-child td{border-bottom:none}
 tbody tr:hover{background:rgba(13,42,107,.03)}
 .right{text-align:right}
@@ -116,7 +119,7 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
   </div>
   <div class="progress"><div class="progress-fill" id="progress-fill" style="width:100%"></div></div>
   <div class="buttons">
-    <button class="btn-refresh" onclick="location.reload()">Actualizar ahora</button>
+    <button class="btn-refresh" onclick="actualizarSQL()">Actualizar ahora</button>
     <button class="btn-correo" onclick="generarCorreo()">&#9993; Generar Correo</button>
   </div>
 </div>
@@ -157,7 +160,7 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     <label>Articulo:</label><input id="f-hoy-art" type="text" placeholder="Buscar..." style="width:140px">
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo Final</th><th class="right">Inv. Actual</th><th class="right">Picking</th><th class="right">Dif Final</th><th class="right">Dif Real</th><th class="center">Veredicto</th><th class="center">Fuente</th></tr></thead>
+    <thead><tr><th>#</th><th>Pas</th><th>Ubic</th><th>Art</th><th>Descripcion</th><th>Casa</th><th>Usr</th><th class="right">Sist</th><th class="right">Cnt Final</th><th class="right">Inv Act</th><th class="right">Pick</th><th class="right">Dif F</th><th class="right">Dif R</th><th class="center">Vered</th><th class="center">Fuente</th></tr></thead>
     <tbody id="tb-hoy"></tbody>
   </table></div>
   <div class="empty" id="empty-hoy" style="display:none">No hay conteos cerrados de hoy. Borra conteos en Korber One para que aparezcan aqui.</div>
@@ -182,7 +185,7 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     <label>Casa:</label><select id="f-miss-casa"><option value="">Todas</option></select>
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Fecha</th><th>Conteo</th><th>Bodega</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Sistema</th><th class="right">Conteo Final</th><th class="right">Dif Final</th><th class="center">Fuente</th></tr></thead>
+    <thead><tr><th>Fecha</th><th>#</th><th>Bod</th><th>Ubic</th><th>Art</th><th>Descripcion</th><th>Casa</th><th>Usr</th><th class="right">Sist</th><th class="right">Cnt Final</th><th class="right">Dif F</th><th class="center">Fuente</th></tr></thead>
     <tbody id="tb-misses"></tbody>
   </table></div>
 </div>
@@ -220,12 +223,28 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
     <label>Pasillo:</label><select id="f-seg-pasillo"><option value="">Todos</option></select>
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Fecha</th><th class="center">Dias</th><th>Conteo</th><th>Pasillo</th><th>Ubicacion</th><th>Articulo</th><th>Descripcion</th><th>Casa</th><th>Usuario</th><th class="right">Dif Final</th><th class="right">Inv Actual</th><th class="right">Dif Real</th><th class="center">Status</th><th class="center">Fuente</th></tr></thead>
+    <thead><tr><th>Fecha</th><th class="center">Dias</th><th>#</th><th>Pas</th><th>Ubic</th><th>Art</th><th>Descripcion</th><th>Casa</th><th>Usr</th><th class="right">Dif F</th><th class="right">Inv Act</th><th class="right">Dif R</th><th class="center">Status</th><th class="center">Fuente</th></tr></thead>
     <tbody id="tb-seguimiento"></tbody>
   </table></div>
 </div>
 
 <script>
+function actualizarSQL() {
+  var btn = document.querySelector('.btn-refresh');
+  btn.textContent = 'Extrayendo de SQL...';
+  btn.disabled = true;
+  fetch('http://localhost:8787/actualizar', {mode:'no-cors'})
+    .then(function(){
+      btn.textContent = 'Datos actualizados';
+      btn.style.background = '#1e8449';
+      setTimeout(function(){ location.reload(); }, 1200);
+    })
+    .catch(function(){
+      btn.textContent = 'Error - ejecuta ACTUALIZAR_CONTEOS.bat';
+      btn.style.background = '#d64541';
+      setTimeout(function(){ btn.textContent = 'Actualizar ahora'; btn.disabled = false; btn.style.background = ''; }, 5000);
+    });
+}
 function generarCorreo() {
   var btn = document.querySelector('.btn-correo');
   btn.textContent = 'Generando...';
@@ -243,7 +262,7 @@ function generarCorreo() {
     });
 }
 </script>
-<script src="conteo_data.js"></script>
+<script>document.write('<script src="conteo_data.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
   const D = window.CONTEO_DATA || {generado:'-',resumen:[],misses:[],hoy:[],cruce:[]};

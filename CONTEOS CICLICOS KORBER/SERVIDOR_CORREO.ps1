@@ -6,6 +6,7 @@
 $ErrorActionPreference = 'SilentlyContinue'
 $DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $correoScript = Join-Path $DIR 'CORREO_DIFERENCIAS.ps1'
+$extractorScript = Join-Path $DIR 'EXTRAER_CONTEOS.ps1'
 $port = 8787
 
 try {
@@ -34,6 +35,15 @@ while ($listener.IsListening) {
         if ($path -eq '/correo') {
             try {
                 & $correoScript 2>&1 | Out-Null
+                $body = '{"ok":true}'
+                $resp.StatusCode = 200
+            } catch {
+                $body = '{"ok":false,"error":"' + $_.Exception.Message + '"}'
+                $resp.StatusCode = 500
+            }
+        } elseif ($path -eq '/actualizar') {
+            try {
+                & $extractorScript 2>&1 | Out-Null
                 $body = '{"ok":true}'
                 $resp.StatusCode = 200
             } catch {
