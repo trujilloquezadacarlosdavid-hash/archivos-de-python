@@ -102,26 +102,9 @@ foreach ($g in $skuGroup) {
     }
 }
 
-# --- Diferencias abiertas >3 dias desde seguimiento ---
-$seguimiento = $data.seguimiento
+# --- Diferencias antiguas: AHORA SE ENVIAN EN EL CORREO DE STATUS PENDIENTES ---
+# Se dejan vacias aqui para que el correo de "Dif. de Hoy" solo muestre lo del dia actual.
 $antiguas = @()
-if ($seguimiento) {
-    foreach ($s in $seguimiento) {
-        $dias = [int]$s.Dias
-        $st = $s.Status
-        if ($st -eq 'Abierta' -and $dias -gt 3) {
-            $antiguas += [PSCustomObject]@{
-                Fecha       = $s.Fecha
-                Dias        = $dias
-                Ubicacion   = $s.Location_id
-                Articulo    = $s.ItemCode
-                Descripcion = $s.ItemName
-                Dif         = [long]$s.Dif_Final
-            }
-        }
-    }
-    $antiguas = $antiguas | Sort-Object Dias -Descending | Select-Object -First 15
-}
 
 $filas = ''
 foreach ($d in $diferencias) {
