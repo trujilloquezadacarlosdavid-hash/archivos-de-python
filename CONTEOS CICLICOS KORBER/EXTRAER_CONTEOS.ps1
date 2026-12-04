@@ -176,16 +176,29 @@ function ConvertTable($dt) {
     return $rows
 }
 
-$data = @{
+$data = [ordered]@{
     generado = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-    resumen  = ConvertTable $dtResumen
-    misses   = ConvertTable $dtMisses
-    hoy      = ConvertTable $dtHoy
-    cruce        = ConvertTable $dtCruce
-    seguimiento  = ConvertTable $dtSeguimiento
+    resumen  = @(ConvertTable $dtResumen)
+    misses   = @(ConvertTable $dtMisses)
+    hoy      = @(ConvertTable $dtHoy)
+    cruce        = @(ConvertTable $dtCruce)
+    seguimiento  = @(ConvertTable $dtSeguimiento)
 }
 
-$json = $data | ConvertTo-Json -Depth 5 -Compress
+# ConvertTo-Json: collapses single-element and empty arrays to object.
+# Force arrays with AsArray=$true via manual JSON build for the problematic fields.
+function ToJsonArray($arr) {
+    if ($arr.Count -eq 0) { return '[]' }
+    $items = foreach ($o in $arr) { ($o | ConvertTo-Json -Depth 5 -Compress) }
+    return '[' + ($items -join ',') + ']'
+}
+
+$jsonParts = @()
+$jsonParts += '"generado":' + ($data.generado | ConvertTo-Json -Compress)
+foreach ($k in 'resumen','misses','hoy','cruce','seguimiento') {
+    $jsonParts += '"' + $k + '":' + (ToJsonArray $data[$k])
+}
+$json = '{' + ($jsonParts -join ',') + '}'
 $outFile = Join-Path $DIR 'conteo_data.js'
 [System.IO.File]::WriteAllText($outFile, "window.CONTEO_DATA = $json;`n", [System.Text.Encoding]::UTF8)
 

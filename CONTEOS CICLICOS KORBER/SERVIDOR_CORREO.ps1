@@ -7,6 +7,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 $DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $correoScript = Join-Path $DIR 'CORREO_DIFERENCIAS.ps1'
 $extractorScript = Join-Path $DIR 'EXTRAER_CONTEOS.ps1'
+$statusScript = Join-Path $DIR 'STATUS_CONTEOS.ps1'
 $port = 8787
 
 try {
@@ -32,11 +33,23 @@ while ($listener.IsListening) {
             continue
         }
 
+        $resp.Headers.Add('Cache-Control', 'no-cache, no-store, must-revalidate')
+        $resp.Headers.Add('Pragma', 'no-cache')
+        $resp.Headers.Add('Expires', '0')
+
+        $served = $false
         if ($path -eq '/correo') {
             try {
+                $global:LASTEXITCODE = 0
                 & $correoScript 2>&1 | Out-Null
-                $body = '{"ok":true}'
-                $resp.StatusCode = 200
+                $code = $LASTEXITCODE
+                if ($code -eq 2) {
+                    $body = '{"ok":false,"reason":"no_data","mensaje":"No hay conteos cerrados hoy"}'
+                    $resp.StatusCode = 200
+                } else {
+                    $body = '{"ok":true}'
+                    $resp.StatusCode = 200
+                }
             } catch {
                 $body = '{"ok":false,"error":"' + $_.Exception.Message + '"}'
                 $resp.StatusCode = 500
@@ -50,15 +63,59 @@ while ($listener.IsListening) {
                 $body = '{"ok":false,"error":"' + $_.Exception.Message + '"}'
                 $resp.StatusCode = 500
             }
+        } elseif ($path -eq '/status') {
+            try {
+                $global:LASTEXITCODE = 0
+                & $statusScript 2>&1 | Out-Null
+                $code = $LASTEXITCODE
+                if ($code -eq 2) {
+                    $body = '{"ok":false,"reason":"no_data","mensaje":"No hay datos de seguimiento"}'
+                    $resp.StatusCode = 200
+                } else {
+                    $body = '{"ok":true}'
+                    $resp.StatusCode = 200
+                }
+            } catch {
+                $body = '{"ok":false,"error":"' + $_.Exception.Message + '"}'
+                $resp.StatusCode = 500
+            }
+        } elseif ($path -eq '/' -or $path -eq '/dashboard') {
+            $f = Join-Path $DIR 'CONTEOS_CICLICOS.html'
+            if (Test-Path $f) {
+                $bytes = [System.IO.File]::ReadAllBytes($f)
+                $resp.ContentType = 'text/html; charset=utf-8'
+                $resp.ContentLength64 = $bytes.Length
+                $resp.OutputStream.Write($bytes, 0, $bytes.Length)
+                $resp.OutputStream.Close()
+                $served = $true
+            } else {
+                $body = '{"ok":false,"error":"html not found"}'
+                $resp.StatusCode = 404
+            }
+        } elseif ($path -eq '/conteo_data.js') {
+            $f = Join-Path $DIR 'conteo_data.js'
+            if (Test-Path $f) {
+                $bytes = [System.IO.File]::ReadAllBytes($f)
+                $resp.ContentType = 'application/javascript; charset=utf-8'
+                $resp.ContentLength64 = $bytes.Length
+                $resp.OutputStream.Write($bytes, 0, $bytes.Length)
+                $resp.OutputStream.Close()
+                $served = $true
+            } else {
+                $body = '{"ok":false,"error":"data not found"}'
+                $resp.StatusCode = 404
+            }
         } else {
             $body = '{"ok":true}'
             $resp.StatusCode = 200
         }
 
-        $buf = [System.Text.Encoding]::UTF8.GetBytes($body)
-        $resp.ContentLength64 = $buf.Length
-        $resp.OutputStream.Write($buf, 0, $buf.Length)
-        $resp.OutputStream.Close()
+        if (-not $served) {
+            $buf = [System.Text.Encoding]::UTF8.GetBytes($body)
+            $resp.ContentLength64 = $buf.Length
+            $resp.OutputStream.Write($buf, 0, $buf.Length)
+            $resp.OutputStream.Close()
+        }
     } catch {
         Start-Sleep -Milliseconds 500
     }

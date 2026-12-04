@@ -92,6 +92,8 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
 .timer-bar .btn-refresh:hover{background:#0a2058}
 .timer-bar .btn-correo{background:var(--amarillo);color:var(--azul);border:none;padding:6px 14px;border-radius:6px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;margin-left:8px}
 .timer-bar .btn-correo:hover{background:#d9a000}
+.timer-bar .btn-status{background:var(--rojo);color:var(--blanco);border:none;padding:6px 14px;border-radius:6px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;margin-left:8px}
+.timer-bar .btn-status:hover{background:#b73832}
 .timer-bar .buttons{display:flex;gap:8px;align-items:center}
 .timer-bar .progress{width:200px;height:4px;background:var(--gris-claro);border-radius:2px;overflow:hidden}
 .timer-bar .progress-fill{height:100%;background:var(--amarillo);border-radius:2px;transition:width 1s linear}
@@ -120,7 +122,8 @@ tbody tr:hover{background:rgba(13,42,107,.03)}
   <div class="progress"><div class="progress-fill" id="progress-fill" style="width:100%"></div></div>
   <div class="buttons">
     <button class="btn-refresh" onclick="actualizarSQL()">Actualizar ahora</button>
-    <button class="btn-correo" onclick="generarCorreo()">&#9993; Generar Correo</button>
+    <button class="btn-correo" onclick="generarCorreo()">&#9993; Dif. de Hoy</button>
+    <button class="btn-status" onclick="generarStatus()">&#9888; Status Pendientes</button>
   </div>
 </div>
 
@@ -233,7 +236,7 @@ function actualizarSQL() {
   var btn = document.querySelector('.btn-refresh');
   btn.textContent = 'Extrayendo de SQL...';
   btn.disabled = true;
-  fetch('http://localhost:8787/actualizar', {mode:'no-cors'})
+  fetch('http://localhost:8787/actualizar')
     .then(function(){
       btn.textContent = 'Datos actualizados';
       btn.style.background = '#1e8449';
@@ -249,23 +252,67 @@ function generarCorreo() {
   var btn = document.querySelector('.btn-correo');
   btn.textContent = 'Generando...';
   btn.disabled = true;
-  fetch('http://localhost:8787/correo', {mode:'no-cors'})
-    .then(function(){
-      btn.textContent = 'Borrador creado en Outlook';
-      btn.style.background = '#1e8449';
-      setTimeout(function(){ btn.innerHTML = '&#9993; Generar Correo'; btn.disabled = false; btn.style.background = ''; }, 4000);
+  fetch('http://localhost:8787/correo')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (data.ok) {
+        btn.textContent = 'Borrador creado en Outlook';
+        btn.style.background = '#1e8449';
+      } else if (data.reason === 'no_data') {
+        btn.textContent = 'Sin diferencias hoy - nada que enviar';
+        btn.style.background = '#e67e22';
+      } else {
+        btn.textContent = 'Error: ' + (data.error || 'desconocido');
+        btn.style.background = '#d64541';
+      }
+      setTimeout(function(){ btn.innerHTML = '&#9993; Dif. de Hoy'; btn.disabled = false; btn.style.background = ''; }, 5000);
     })
     .catch(function(){
-      btn.textContent = 'Error - ejecuta CORREO_DIFERENCIAS.bat';
+      btn.textContent = 'Error - ejecuta ACTUALIZAR_CONTEOS.bat';
       btn.style.background = '#d64541';
-      setTimeout(function(){ btn.innerHTML = '&#9993; Generar Correo'; btn.disabled = false; btn.style.background = ''; }, 5000);
+      setTimeout(function(){ btn.innerHTML = '&#9993; Dif. de Hoy'; btn.disabled = false; btn.style.background = ''; }, 5000);
+    });
+}
+function generarStatus() {
+  var btn = document.querySelector('.btn-status');
+  btn.textContent = 'Generando status...';
+  btn.disabled = true;
+  fetch('http://localhost:8787/status')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (data.ok) {
+        btn.textContent = 'Borrador de status creado';
+        btn.style.background = '#1e8449';
+      } else if (data.reason === 'no_data') {
+        btn.textContent = 'Sin datos de seguimiento';
+        btn.style.background = '#e67e22';
+      } else {
+        btn.textContent = 'Error: ' + (data.error || 'desconocido');
+        btn.style.background = '#b73832';
+      }
+      setTimeout(function(){ btn.innerHTML = '&#9888; Status Pendientes'; btn.disabled = false; btn.style.background = ''; }, 5000);
+    })
+    .catch(function(){
+      btn.textContent = 'Error - server no responde';
+      btn.style.background = '#b73832';
+      setTimeout(function(){ btn.innerHTML = '&#9888; Status Pendientes'; btn.disabled = false; btn.style.background = ''; }, 5000);
     });
 }
 </script>
 <script>document.write('<script src="conteo_data.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
-  const D = window.CONTEO_DATA || {generado:'-',resumen:[],misses:[],hoy:[],cruce:[]};
+  const raw = window.CONTEO_DATA || {generado:'-'};
+  // Defensa: si PowerShell serializa un array vacio como objeto {}, lo convertimos a []
+  const arr = v => Array.isArray(v) ? v : [];
+  const D = {
+    generado: raw.generado || '-',
+    resumen: arr(raw.resumen),
+    misses: arr(raw.misses),
+    hoy: arr(raw.hoy),
+    cruce: arr(raw.cruce),
+    seguimiento: arr(raw.seguimiento)
+  };
   document.getElementById('ts').textContent = D.generado;
 
   // --- Timer auto-refresh 5 min ---

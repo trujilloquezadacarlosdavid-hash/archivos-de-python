@@ -22,7 +22,7 @@ $cruce = $data.cruce
 
 if (-not $hoy -or $hoy.Count -eq 0) {
     Write-Host "No hay conteos de hoy. Nada que enviar."
-    exit 0
+    exit 2
 }
 
 $cruceMap = @{}
