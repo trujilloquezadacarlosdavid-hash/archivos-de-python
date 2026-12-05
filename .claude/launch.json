@@ -1,17 +1,12 @@
 ﻿{
-    "version":  "0.0.1",
-    "configurations":  [
-                           {
-                               "port":  8765,
-                               "runtimeExecutable":  "py",
-                               "name":  "ciclicos",
-                               "runtimeArgs":  [
-                                                   "-m",
-                                                   "http.server",
-                                                   "8765",
-                                                   "--directory",
-                                                   "C:\\Users\\trujillo.c\\AppData\\Local\\Temp"
-                                               ]
-                           }
-                       ]
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "w2w-debug",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8765"],
+      "port": 8765,
+      "url": "http://localhost:8765/_w2w_debug/W2W_Monitor_Mario.html"
+    }
+  ]
 }
