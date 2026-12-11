@@ -80,11 +80,13 @@ try {
   $icon.Dispose()
 } catch {}
 
-# Correo de aviso
-try {
-  $mail = $ol.CreateItem(0)
-  $mail.To        = $NotificarA
-  $mail.Subject   = "Dashboard Picking listo - " + $hoy.ToString('dd/MM/yyyy')
-  $mail.HTMLBody  = "<p>Hola,</p><p>El <b>Estatus de Picking del " + $hoy.ToString('dd/MM/yyyy') + "</b> acaba de llegar y ya fue procesado automaticamente.</p><p>Abre el dashboard para revisar y confirmar la programacion del dia.</p><p style='color:#888;font-size:12px'>-- Agente Picking / Me Llega S.A.</p>"
-  $mail.Send()
-} catch {}
+# Correo de aviso DESACTIVADO el 09-dic-2026 a pedido de Carlos (correo obsoleto).
+# El dashboard se sigue procesando y abriendo; solo se quito la notificacion por correo.
+# Para reactivarlo, descomenta el bloque de abajo.
+# try {
+#   $mail = $ol.CreateItem(0)
+#   $mail.To        = $NotificarA
+#   $mail.Subject   = "Dashboard Picking listo - " + $hoy.ToString('dd/MM/yyyy')
+#   $mail.HTMLBody  = "<p>Hola,</p><p>El <b>Estatus de Picking del " + $hoy.ToString('dd/MM/yyyy') + "</b> acaba de llegar y ya fue procesado automaticamente.</p><p>Abre el dashboard para revisar y confirmar la programacion del dia.</p><p style='color:#888;font-size:12px'>-- Agente Picking / Me Llega S.A.</p>"
+#   $mail.Send()
+# } catch {}
