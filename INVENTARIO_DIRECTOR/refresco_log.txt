@@ -11617,3 +11617,33 @@ Traceback (most recent call last):
     conn = pyodbc.connect(SQL, timeout=30)
 pyodbc.OperationalError: ('08001', '[08001] [Microsoft][ODBC Driver 17 for SQL Server]Named Pipes Provider: Could not open a connection to SQL Server [53].  (53) (SQLDriverConnect); [08001] [Microsoft][ODBC Driver 17 for SQL Server]Unable to complete login process due to delay in opening server connection (0); [08001] [Microsoft][ODBC Driver 17 for SQL Server]A network-related or instance-specific error has occurred while establishing a connection to SQL Server. Server is not found or not accessible. Check if instance name is correct and if SQL Server is configured to allow remote connections. For more information see SQL Server Books Online. (53)')
 [mar 15/12/2026 18:33:34.32] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 86,675 | Despacho 515,908 | Recibido 369,510 | Riesgo 18,243 (21.0%) | PLNER 1,486 | Rotacion 58d
+Listo.
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Extrayendo detalle a nivel LP...
+  1177 LPs Heinz
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\DETALLE_HEINZ.html  (283 KB)
+  Planeacion: 1,486 cajas / 9 SKUs / 45 LPs
+  Vencido: 12,073 | <=30d: 3,815 | 31-60d: 1,945 | 61-90d: 410 | Vigente: 68,432
+Listo.
+[mar 15/12/2026 19:37:14.16] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 86,450 | Despacho 516,133 | Recibido 369,510 | Riesgo 18,243 (21.1%) | PLNER 1,486 | Rotacion 58d
+Listo.
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Extrayendo detalle a nivel LP...
+  1171 LPs Heinz
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\DETALLE_HEINZ.html  (282 KB)
+  Planeacion: 1,486 cajas / 9 SKUs / 45 LPs
+  Vencido: 12,073 | <=30d: 3,815 | 31-60d: 1,945 | 61-90d: 410 | Vigente: 68,207
+Listo.
+[mar 15/12/2026 20:36:56.50] Refresco completado 
