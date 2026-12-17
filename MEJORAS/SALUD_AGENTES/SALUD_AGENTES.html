@@ -6,241 +6,352 @@
 <meta http-equiv="refresh" content="300">
 <style>
 :root {
-  --arium-blue: #003A70;
-  --arium-gold: #B8860B;
-  --ok: #2E8B57;
-  --warn: #F4C430;
-  --err: #C8102E;
-  --unk: #999;
-  --bg: #F8F9FA;
+  --blue: #0d2a6b;
+  --blue2: #1a3f8f;
+  --gold: #f5b400;
+  --gold-soft: #ffe082;
+  --ok: #1e8449;
+  --ok-bg: #eafaf1;
+  --warn: #d4a017;
+  --warn-bg: #fef9e7;
+  --err: #c0392b;
+  --err-bg: #fdedec;
+  --unk: #7f8c8d;
+  --unk-bg: #f4f6f7;
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --text: #1a2332;
+  --text2: #5b6675;
+  --border: #e2e8f0;
+  --radius: 12px;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-body { background: var(--bg); color: #333; padding: 1rem; }
-header { background: var(--arium-blue); color: white; padding: 1rem 1.5rem; border-radius: 6px; }
-h1 { font-size: 1.4rem; }
-.timestamp { font-size: 0.85rem; opacity: 0.85; margin-top: 0.3rem; }
-.kpi-row { display: flex; gap: 0.8rem; margin: 1rem 0; }
-.kpi { flex: 1; background: white; padding: 0.8rem 1rem; border-radius: 6px; border-left: 5px solid var(--arium-blue); }
-.kpi.ok { border-color: var(--ok); } .kpi.warn { border-color: var(--warn); }
-.kpi.err { border-color: var(--err); } .kpi.unk { border-color: var(--unk); }
-.kpi-num { font-size: 2rem; font-weight: 700; }
-.kpi.ok .kpi-num { color: var(--ok); } .kpi.warn .kpi-num { color: var(--warn); }
-.kpi.err .kpi-num { color: var(--err); } .kpi.unk .kpi-num { color: var(--unk); }
-.kpi-lbl { font-size: 0.85rem; text-transform: uppercase; color: #666; }
-table { width: 100%; border-collapse: collapse; background: white; margin-top: 1rem; border-radius: 6px; overflow: hidden; }
-th { background: var(--arium-blue); color: white; padding: 0.6rem; text-align: left; font-size: 0.85rem; }
-td { padding: 0.6rem; border-bottom: 1px solid #eee; font-size: 0.85rem; vertical-align: top; }
-tr:nth-child(even) td { background: #FAFAFA; }
-tr.ok { border-left: 5px solid var(--ok); }
-tr.warn { border-left: 5px solid var(--warn); background: #FFFBF0 !important; }
-tr.err { border-left: 5px solid var(--err); background: #FDF2F2 !important; }
-tr.unk { border-left: 5px solid var(--unk); }
-.estado { text-align: center; font-size: 1.2rem; width: 40px; }
-.desc { color: #666; font-size: 0.8rem; }
-.det { font-size: 0.78rem; color: #555; font-style: italic; }
-.dup { background: #FFF3CD; padding: 1rem 1.5rem; border-radius: 6px; margin: 1rem 0; border-left: 5px solid var(--warn); }
-.dup h2 { color: var(--arium-blue); margin-bottom: 0.5rem; }
-.dup ul { margin-left: 1.5rem; margin-top: 0.5rem; }
-footer { text-align: center; margin-top: 2rem; font-size: 0.8rem; color: #999; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, var(--blue), var(--blue2));
+  color: #fff; padding: 20px 24px; position: relative; overflow: hidden;
+}
+.header::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft), var(--gold));
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.header h1 { font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.header h1 .icon { width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--gold), #e8a13a); display: grid; place-items: center;
+  font-size: 18px; box-shadow: 0 4px 12px rgba(245,180,0,.3); }
+.header .meta { font-size: 0.8rem; opacity: 0.8; margin-top: 4px; }
+.health-score { text-align: center; }
+.health-score .num { font-size: 2.2rem; font-weight: 900; }
+.health-score .lab { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; opacity: .8; }
+
+/* HEALTH BAR */
+.health-bar-wrap { padding: 0 24px; margin-top: -2px; position: relative; z-index: 2; }
+.health-bar { height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; display: flex; }
+.health-bar .seg { height: 100%; transition: width .6s ease; }
+.health-bar .seg.ok { background: var(--ok); }
+.health-bar .seg.warn { background: var(--warn); }
+.health-bar .seg.err { background: var(--err); }
+.health-bar .seg.unk { background: var(--unk); }
+
+/* KPI ROW */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 24px 0; }
+.kpi {
+  background: var(--surface); border-radius: var(--radius); padding: 14px 16px;
+  border-left: 4px solid var(--blue); cursor: pointer; transition: .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+}
+.kpi:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.kpi.active { box-shadow: 0 0 0 2px var(--gold); }
+.kpi.ok  { border-color: var(--ok); }
+.kpi.warn { border-color: var(--warn); }
+.kpi.err { border-color: var(--err); }
+.kpi.unk { border-color: var(--unk); }
+.kpi-num { font-size: 1.8rem; font-weight: 800; line-height: 1; }
+.kpi.ok  .kpi-num { color: var(--ok); }
+.kpi.warn .kpi-num { color: var(--warn); }
+.kpi.err .kpi-num { color: var(--err); }
+.kpi.unk .kpi-num { color: var(--unk); }
+.kpi-lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text2); margin-top: 4px; font-weight: 600; }
+
+/* CONTROLS */
+.controls { display: flex; gap: 10px; padding: 14px 24px; align-items: center; flex-wrap: wrap; }
+.search {
+  flex: 1; min-width: 200px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px 10px 36px; font-size: 14px; font-family: inherit; color: var(--text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%235b6675' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center;
+}
+.search:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(13,42,107,.08); }
+.view-toggle { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.view-toggle button {
+  border: 0; background: var(--surface); padding: 8px 14px; font-size: 12px;
+  font-weight: 600; cursor: pointer; color: var(--text2); font-family: inherit;
+}
+.view-toggle button.active { background: var(--blue); color: #fff; }
+.view-toggle button:hover:not(.active) { background: #f0f2f5; }
+
+/* DUP WARNING */
+.dup-box {
+  margin: 0 24px; background: var(--warn-bg); border-radius: var(--radius);
+  border-left: 4px solid var(--warn); padding: 14px 18px;
+}
+.dup-box h3 { color: var(--blue); font-size: 0.9rem; margin-bottom: 6px; }
+.dup-box p { font-size: 0.82rem; color: var(--text2); }
+.dup-box code { background: rgba(0,0,0,.06); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; }
+.dup-box ul { margin: 6px 0 0 18px; font-size: 0.82rem; }
+
+/* CARDS VIEW */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; padding: 0 24px 24px; }
+.card {
+  background: var(--surface); border-radius: var(--radius); overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04); transition: .2s; border: 1px solid var(--border);
+}
+.card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.08); transform: translateY(-2px); }
+.card-band { height: 4px; }
+.card-band.ok { background: var(--ok); }
+.card-band.warn { background: linear-gradient(90deg, var(--warn), #e8c24a); }
+.card-band.err { background: linear-gradient(90deg, var(--err), #e74c3c); }
+.card-band.unk { background: var(--unk); }
+.card-body { padding: 14px 16px; }
+.card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.card-status {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  font-size: 18px; flex: none;
+}
+.card-status.ok  { background: var(--ok-bg); }
+.card-status.warn { background: var(--warn-bg); }
+.card-status.err { background: var(--err-bg); }
+.card-status.unk { background: var(--unk-bg); }
+.card-name { font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
+.card-desc { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card-field { }
+.card-field .fl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text2); font-weight: 600; }
+.card-field .fv { font-size: 0.82rem; font-weight: 500; margin-top: 1px; }
+.card-detail {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  font-size: 0.78rem; color: var(--text2); font-style: italic;
+}
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+
+/* TABLE VIEW */
+.table-wrap { padding: 0 24px 24px; display: none; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+th { background: var(--blue); color: #fff; padding: 10px 12px; text-align: left; font-size: 0.8rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem; vertical-align: top; }
+tr:nth-child(even) td { background: #fafbfd; }
+tr.ok td:first-child { border-left: 4px solid var(--ok); }
+tr.warn td:first-child { border-left: 4px solid var(--warn); }
+tr.warn td { background: var(--warn-bg) !important; }
+tr.err td:first-child { border-left: 4px solid var(--err); }
+tr.err td { background: var(--err-bg) !important; }
+tr.unk td:first-child { border-left: 4px solid var(--unk); }
+.desc { color: var(--text2); font-size: 0.75rem; }
+.det { font-size: 0.75rem; color: var(--text2); font-style: italic; }
+
+/* FOOTER */
+footer {
+  text-align: center; padding: 16px 24px; font-size: 0.78rem; color: var(--text2);
+  border-top: 1px solid var(--border); margin-top: 8px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .cards { grid-template-columns: 1fr; }
+}
+
+/* PRINT */
+@media print {
+  body { background: #fff; }
+  .controls, .view-toggle { display: none !important; }
+  .card:hover, .kpi:hover { transform: none; box-shadow: none; }
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Salud de Agentes - Bodega 1110</h1>
-  <div class="timestamp">Generado: 02-nov-2026 16:48 &middot; PC: FRU-LOG-C1G4NN3 &middot; Autorrefresca c/5min</div>
+
+<header class="header">
+  <div class="header-top">
+    <div>
+      <h1><span class="icon">🤖</span> Salud de Agentes</h1>
+      <div class="meta">Bodega 1110 · PC: FRU-LOG-C1G4NN3 · Generado: 02-nov-2026 16:48 · Autorrefresca c/5min</div>
+    </div>
+    <div class="health-score">
+      <div class="num" id="score">--</div>
+      <div class="lab">Health Score</div>
+    </div>
+  </div>
 </header>
+<div class="health-bar-wrap"><div class="health-bar" id="hbar"></div></div>
 
-<section class="kpi-row">
-  <div class="kpi ok"><div class="kpi-num">12</div><div class="kpi-lbl">OK</div></div>
-  <div class="kpi warn"><div class="kpi-num">5</div><div class="kpi-lbl">Advertencia</div></div>
-  <div class="kpi err"><div class="kpi-num">0</div><div class="kpi-lbl">Error</div></div>
-  <div class="kpi unk"><div class="kpi-num">1</div><div class="kpi-lbl">Desconocido</div></div>
-</section>
+<div class="kpi-row">
+  <div class="kpi ok"  data-filter="ok"  onclick="toggleFilter('ok')"> <div class="kpi-num" id="k-ok">0</div><div class="kpi-lbl">OK</div></div>
+  <div class="kpi warn" data-filter="warn" onclick="toggleFilter('warn')"><div class="kpi-num" id="k-warn">0</div><div class="kpi-lbl">Advertencia</div></div>
+  <div class="kpi err" data-filter="err" onclick="toggleFilter('err')"><div class="kpi-num" id="k-err">0</div><div class="kpi-lbl">Error</div></div>
+  <div class="kpi unk" data-filter="unk" onclick="toggleFilter('unk')"><div class="kpi-num" id="k-unk">0</div><div class="kpi-lbl">Desconocido</div></div>
+</div>
 
-    <section class="dup">
-      <h2>&#x26A0; Tareas DUPLICADAS detectadas (1)</h2>
-      <p>Patron conocido (Castro ya pasÃ³ por esto). Eliminar los duplicados con <code>schtasks /Delete /TN</code>.</p>
-      <ul><li><strong>SoftLanding\S-1-5-21-2385998828-2602280483-4010541656-4822\SoftLandingCreativeManagementTask</strong> &times;2</li></ul>
-    </section>
+<div class="controls">
+  <input class="search" id="search" placeholder="Buscar agente..." autocomplete="off">
+  <div class="view-toggle">
+    <button class="active" onclick="setView('cards',this)">Tarjetas</button>
+    <button onclick="setView('table',this)">Tabla</button>
+  </div>
+</div>
 
-<table>
-  <thead>
-    <tr>
-      <th></th>
-      <th>Agente</th>
-      <th>Frecuencia</th>
-      <th>Ultima corrida</th>
-      <th>Proxima</th>
-      <th>Log</th>
-      <th>Detalle</th>
-    </tr>
-  </thead>
-  <tbody>
-        <tr class="warn">
-          <td class="estado">&#x26A0;</td>
-          <td><strong>Agente FSD Mondelez</strong><br><span class="desc">Envia FSD + Fill Rate a Mondelez (diario)</span></td>
-          <td>diaria</td>
-          <td>2/11/2026 16:45:01</td>
-          <td>2/11/2026 17:00:00</td>
-          <td>2026-10-30 10:20 (50.3 KB)</td>
-          <td class="det">Ultima corrida exitosa | Log sin updates hace 78h</td>
-        </tr>
-        <tr class="warn">
-          <td class="estado">&#x26A0;</td>
-          <td><strong>Agente FSD Casa</strong><br><span class="desc">FSD para casas no-Mondelez</span></td>
-          <td>diaria</td>
-          <td>2/11/2026 16:45:01</td>
-          <td>2/11/2026 17:00:00</td>
-          <td>2026-10-30 10:20 (50.3 KB)</td>
-          <td class="det">Ultima corrida exitosa | Log sin updates hace 78h</td>
-        </tr>
-        <tr class="warn">
-          <td class="estado">&#x26A0;</td>
-          <td><strong>Auditoria FSD Diaria</strong><br><span class="desc">Compara calendario vs FSDs enviados del dia</span></td>
-          <td>diaria 12:15 PM</td>
-          <td>2/11/2026 12:15:01</td>
-          <td>3/11/2026 12:15:00</td>
-          <td>2026-11-02 12:17 (26.1 KB)</td>
-          <td class="det">Codigo 1 (no fatal, revisar)</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Monitor FSD</strong><br><span class="desc">Monitorea estado FSD c/15min</span></td>
-          <td>diaria 3:30 AM</td>
-          <td>2/11/2026 12:00:00</td>
-          <td>3/11/2026 03:30:00</td>
-          <td>2026-11-02 12:02 (974 KB)</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Archivar Mondelez (David)</strong><br><span class="desc">Archiva PDFs Reporte de descarga MONDELEZ</span></td>
-          <td>c/10min</td>
-          <td>2/11/2026 16:45:02</td>
-          <td>2/11/2026 17:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Archivar Notas Envio Mondelez</strong><br><span class="desc">Archiva Notas de envio Mondelez</span></td>
-          <td>c/15min 7AM-6PM</td>
-          <td>2/11/2026 16:45:01</td>
-          <td>2/11/2026 17:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Carta Aceptacion</strong><br><span class="desc">Borrador diario carta aceptacion</span></td>
-          <td>diaria 6PM</td>
-          <td>2/11/2026 16:45:02</td>
-          <td>2/11/2026 17:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="warn">
-          <td class="estado">&#x26A0;</td>
-          <td><strong>Dashboard Recepciones (SQL)</strong><br><span class="desc">Actualiza dashboard desde SQL Korber</span></td>
-          <td>manual + servicio</td>
-          <td>2/11/2026 01:06:33</td>
-          <td>N/A</td>
-          <td>-</td>
-          <td class="det">Codigo 267014 (no fatal, revisar)</td>
-        </tr>
-        <tr class="warn">
-          <td class="estado">&#x26A0;</td>
-          <td><strong>MTTO Montacargas Lector</strong><br><span class="desc">Lee grupo WA MTTO + envia correo diario</span></td>
-          <td>c/hora 6AM-6PM lun-sab</td>
-          <td>2/11/2026 07:00:01</td>
-          <td>3/11/2026 07:00:00</td>
-          <td>2026-10-28 13:24 (0.5 KB)</td>
-          <td class="det">Ultima corrida exitosa | Log sin updates hace 123h</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Monitor Fechas 1110</strong><br><span class="desc">Revisa recepciones y alerta WA si fecha incorrecta</span></td>
-          <td>c/15min 3AM-12PM</td>
-          <td>2/11/2026 12:00:02</td>
-          <td>3/11/2026 03:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Detector Vencidos Pasillos</strong><br><span class="desc">Detecta LPs vencidos en pasillos (3 corridas)</span></td>
-          <td>4,7,11 AM lun-sab</td>
-          <td>2/11/2026 04:00:00</td>
-          <td>3/11/2026 04:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Detector Exceso LPs</strong><br><span class="desc">Detecta posiciones B-F con exceso de LPs</span></td>
-          <td>c/15min 3AM-12PM</td>
-          <td>2/11/2026 12:00:03</td>
-          <td>3/11/2026 03:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Monitor Tiempos Muertos</strong><br><span class="desc">Detecta montacarguistas inactivos >10min</span></td>
-          <td>c/10min</td>
-          <td>2/11/2026 12:00:00</td>
-          <td>3/11/2026 03:00:00</td>
-          <td>2026-11-02 11:43 (0.8 KB)</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Castro Status WA</strong><br><span class="desc">Status descargas al grupo WA</span></td>
-          <td>multiples horarios</td>
-          <td>2/11/2026 03:05:01</td>
-          <td>3/11/2026 03:05:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Reporte Cierre Ops SAP vs KORBER</strong><br><span class="desc">Cuadre diario SAP vs Korber</span></td>
-          <td>diaria 3AM</td>
-          <td>2/11/2026 03:00:01</td>
-          <td>3/11/2026 03:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>Avance Mensual Equipo</strong><br><span class="desc">Mensaje avance a Recepciones 2026 sabados</span></td>
-          <td>sabado 3AM</td>
-          <td>31/10/2026 13:36:42</td>
-          <td>7/11/2026 03:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="ok">
-          <td class="estado">&#x2705;</td>
-          <td><strong>AutoGitHub Python</strong><br><span class="desc">Sync del repo cada 2h</span></td>
-          <td>c/2h</td>
-          <td>2/11/2026 15:06:27</td>
-          <td>2/11/2026 17:00:00</td>
-          <td>-</td>
-          <td class="det">Ultima corrida exitosa</td>
-        </tr>
-        <tr class="unk">
-          <td class="estado">&#x2753;</td>
-          <td><strong>Dashboard Heinz (SOP + Detalle)</strong><br><span class="desc">Dashboards de inventario para Director</span></td>
-          <td>manual (ACTUALIZAR_HEINZ.bat)</td>
-          <td></td>
-          <td></td>
-          <td>2026-11-02 16:35 (262.3 KB)</td>
-          <td class="det"></td>
-        </tr>
-  </tbody>
-</table>
+<div class="dup-box" id="dup-box" style="display:none;margin-bottom:14px;"></div>
 
-<footer>18 agentes monitoreados &middot; Fuente: schtasks + logs locales &middot; Carlos Trujillo - Jefe Bodega 1110</footer>
+<div class="cards" id="cards-view"></div>
+<div class="table-wrap" id="table-view">
+  <table>
+    <thead><tr><th></th><th>Agente</th><th>Frecuencia</th><th>Ultima corrida</th><th>Proxima</th><th>Log</th><th>Detalle</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<footer id="footer"></footer>
+
+<script>
+const AGENTS = [
+  {name:"Agente FSD Mondelez", desc:"Envia FSD + Fill Rate a Mondelez (diario)", freq:"diaria", last:"2/11/2026 16:45:01", next:"2/11/2026 17:00:00", log:"2026-10-30 10:20 (50.3 KB)", detail:"Ultima corrida exitosa | Log sin updates hace 78h", status:"warn"},
+  {name:"Agente FSD Casa", desc:"FSD para casas no-Mondelez", freq:"diaria", last:"2/11/2026 16:45:01", next:"2/11/2026 17:00:00", log:"2026-10-30 10:20 (50.3 KB)", detail:"Ultima corrida exitosa | Log sin updates hace 78h", status:"warn"},
+  {name:"Auditoria FSD Diaria", desc:"Compara calendario vs FSDs enviados del dia", freq:"diaria 12:15 PM", last:"2/11/2026 12:15:01", next:"3/11/2026 12:15:00", log:"2026-11-02 12:17 (26.1 KB)", detail:"Codigo 1 (no fatal, revisar)", status:"warn"},
+  {name:"Monitor FSD", desc:"Monitorea estado FSD c/15min", freq:"diaria 3:30 AM", last:"2/11/2026 12:00:00", next:"3/11/2026 03:30:00", log:"2026-11-02 12:02 (974 KB)", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Archivar Mondelez (David)", desc:"Archiva PDFs Reporte de descarga MONDELEZ", freq:"c/10min", last:"2/11/2026 16:45:02", next:"2/11/2026 17:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Archivar Notas Envio Mondelez", desc:"Archiva Notas de envio Mondelez", freq:"c/15min 7AM-6PM", last:"2/11/2026 16:45:01", next:"2/11/2026 17:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Carta Aceptacion", desc:"Borrador diario carta aceptacion", freq:"diaria 6PM", last:"2/11/2026 16:45:02", next:"2/11/2026 17:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Dashboard Recepciones (SQL)", desc:"Actualiza dashboard desde SQL Korber", freq:"manual + servicio", last:"2/11/2026 01:06:33", next:"N/A", log:"-", detail:"Codigo 267014 (no fatal, revisar)", status:"warn"},
+  {name:"MTTO Montacargas Lector", desc:"Lee grupo WA MTTO + envia correo diario", freq:"c/hora 6AM-6PM lun-sab", last:"2/11/2026 07:00:01", next:"3/11/2026 07:00:00", log:"2026-10-28 13:24 (0.5 KB)", detail:"Ultima corrida exitosa | Log sin updates hace 123h", status:"warn"},
+  {name:"Monitor Fechas 1110", desc:"Revisa recepciones y alerta WA si fecha incorrecta", freq:"c/15min 3AM-12PM", last:"2/11/2026 12:00:02", next:"3/11/2026 03:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Detector Vencidos Pasillos", desc:"Detecta LPs vencidos en pasillos (3 corridas)", freq:"4,7,11 AM lun-sab", last:"2/11/2026 04:00:00", next:"3/11/2026 04:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Detector Exceso LPs", desc:"Detecta posiciones B-F con exceso de LPs", freq:"c/15min 3AM-12PM", last:"2/11/2026 12:00:03", next:"3/11/2026 03:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Monitor Tiempos Muertos", desc:"Detecta montacarguistas inactivos >10min", freq:"c/10min", last:"2/11/2026 12:00:00", next:"3/11/2026 03:00:00", log:"2026-11-02 11:43 (0.8 KB)", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Castro Status WA", desc:"Status descargas al grupo WA", freq:"multiples horarios", last:"2/11/2026 03:05:01", next:"3/11/2026 03:05:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Reporte Cierre Ops SAP vs KORBER", desc:"Cuadre diario SAP vs Korber", freq:"diaria 3AM", last:"2/11/2026 03:00:01", next:"3/11/2026 03:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Avance Mensual Equipo", desc:"Mensaje avance a Recepciones 2026 sabados", freq:"sabado 3AM", last:"31/10/2026 13:36:42", next:"7/11/2026 03:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"AutoGitHub Python", desc:"Sync del repo cada 2h", freq:"c/2h", last:"2/11/2026 15:06:27", next:"2/11/2026 17:00:00", log:"-", detail:"Ultima corrida exitosa", status:"ok"},
+  {name:"Dashboard Heinz (SOP + Detalle)", desc:"Dashboards de inventario para Director", freq:"manual (ACTUALIZAR_HEINZ.bat)", last:"", next:"", log:"2026-11-02 16:35 (262.3 KB)", detail:"", status:"unk"},
+];
+
+const DUPS = [
+  {name:"SoftLanding\\S-1-5-21-2385998828-2602280483-4010541656-4822\\SoftLandingCreativeManagementTask", count:2}
+];
+
+const ICONS = {ok:"✅", warn:"⚠️", err:"❌", unk:"❓"};
+let activeFilter = null;
+
+function counts(){
+  const c = {ok:0,warn:0,err:0,unk:0};
+  AGENTS.forEach(a=>c[a.status]++);
+  return c;
+}
+
+function toggleFilter(f){
+  activeFilter = activeFilter===f ? null : f;
+  document.querySelectorAll('.kpi').forEach(k=>{
+    k.classList.toggle('active', k.dataset.filter===activeFilter);
+  });
+  render();
+}
+
+function setView(v, btn){
+  document.getElementById('cards-view').style.display = v==='cards' ? 'grid' : 'none';
+  document.getElementById('table-view').style.display = v==='table' ? 'block' : 'none';
+  document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function render(){
+  const q = document.getElementById('search').value.toLowerCase();
+  let list = AGENTS;
+  if(activeFilter) list = list.filter(a=>a.status===activeFilter);
+  if(q) list = list.filter(a=>(a.name+a.desc).toLowerCase().includes(q));
+
+  // Cards
+  const cv = document.getElementById('cards-view');
+  cv.innerHTML = list.map(a=>`
+    <div class="card">
+      <div class="card-band ${a.status}"></div>
+      <div class="card-body">
+        <div class="card-head">
+          <div class="card-status ${a.status}">${ICONS[a.status]}</div>
+          <div>
+            <div class="card-name">${a.name}</div>
+            <div class="card-desc">${a.desc}</div>
+          </div>
+        </div>
+        <div class="card-grid">
+          <div class="card-field"><div class="fl">Frecuencia</div><div class="fv">${a.freq}</div></div>
+          <div class="card-field"><div class="fl">Ultima corrida</div><div class="fv">${a.last||'—'}</div></div>
+          <div class="card-field"><div class="fl">Proxima</div><div class="fv">${a.next||'—'}</div></div>
+          <div class="card-field"><div class="fl">Log</div><div class="fv">${a.log||'—'}</div></div>
+        </div>
+        ${a.detail ? `<div class="card-detail">${a.detail}</div>` : ''}
+      </div>
+    </div>`).join('');
+
+  // Table
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = list.map(a=>`
+    <tr class="${a.status}">
+      <td style="text-align:center;font-size:1.1rem;width:40px">${ICONS[a.status]}</td>
+      <td><strong>${a.name}</strong><br><span class="desc">${a.desc}</span></td>
+      <td>${a.freq}</td>
+      <td>${a.last||'—'}</td>
+      <td>${a.next||'—'}</td>
+      <td>${a.log||'—'}</td>
+      <td class="det">${a.detail||'—'}</td>
+    </tr>`).join('');
+}
+
+function init(){
+  const c = counts();
+  document.getElementById('k-ok').textContent = c.ok;
+  document.getElementById('k-warn').textContent = c.warn;
+  document.getElementById('k-err').textContent = c.err;
+  document.getElementById('k-unk').textContent = c.unk;
+
+  // Health score
+  const total = AGENTS.length;
+  const score = Math.round(((c.ok*100 + c.warn*50 + c.unk*25) / (total*100)) * 100);
+  const scoreEl = document.getElementById('score');
+  scoreEl.textContent = score + '%';
+  scoreEl.style.color = score>=80 ? '#2ecc71' : score>=60 ? '#f39c12' : '#e74c3c';
+
+  // Health bar
+  const hbar = document.getElementById('hbar');
+  hbar.innerHTML = ['ok','warn','err','unk'].map(s=>{
+    const pct = (c[s]/total*100).toFixed(1);
+    return c[s] ? `<div class="seg ${s}" style="width:${pct}%"></div>` : '';
+  }).join('');
+
+  // Dups
+  if(DUPS.length){
+    const db = document.getElementById('dup-box');
+    db.style.display = '';
+    db.innerHTML = `<h3>⚠ Tareas DUPLICADAS (${DUPS.length})</h3>
+      <p>Eliminar duplicados con <code>schtasks /Delete /TN "nombre"</code></p>
+      <ul>${DUPS.map(d=>`<li><strong>${d.name}</strong> ×${d.count}</li>`).join('')}</ul>`;
+  }
+
+  document.getElementById('footer').textContent =
+    `${total} agentes monitoreados · Fuente: schtasks + logs locales · Carlos Trujillo — Jefe Bodega 1110`;
+
+  document.getElementById('search').addEventListener('input', render);
+  render();
+}
+
+init();
+</script>
 </body>
 </html>
