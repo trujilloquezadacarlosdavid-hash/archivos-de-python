@@ -5,19 +5,20 @@
 <title>FSD Mondelez - Historico 90 dias</title>
 <style>
 :root {
-  --arium-blue: #003A70;
-  --arium-gold: #B8860B;
-  --ok: #2E8B57;
-  --warn: #F4C430;
-  --err: #C8102E;
+  --arium-blue: #0d2a6b;
+  --arium-gold: #f5b400;
+  --ok: #1e8449;
+  --warn: #e67e22;
+  --err: #d64541;
   --sin: #E0E0E0;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-body { background: #F8F9FA; color: #333; padding: 1rem; }
-header { background: var(--arium-blue); color: white; padding: 1rem 1.5rem; border-radius: 6px; }
-h1 { font-size: 1.4rem; }
+body { background: #f3f5fa; color: #333; padding: 1rem; }
+header { background: linear-gradient(135deg, var(--arium-blue), #1a3f8f); color: white; padding: 1.2rem 1.5rem; border-radius: 8px; position: relative; overflow: hidden; }
+header::after { content:""; position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--arium-gold); }
+h1 { font-size: 1.4rem; font-weight: 700; }
 .timestamp { font-size: 0.85rem; opacity: 0.85; margin-top: 0.3rem; }
-section { background: white; padding: 1rem 1.5rem; border-radius: 6px; margin-top: 1rem; }
+section { background: white; padding: 1rem 1.5rem; border-radius: 8px; margin-top: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 h2 { color: var(--arium-blue); font-size: 1.1rem; margin-bottom: 0.6rem; border-bottom: 2px solid var(--arium-gold); padding-bottom: 0.3rem; }
 .kpi-row { display: flex; gap: 1rem; }
 .kpi { flex: 1; background: #FAFAFA; padding: 1rem; border-left: 5px solid var(--arium-blue); border-radius: 4px; }

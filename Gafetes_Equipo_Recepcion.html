@@ -2,9 +2,9 @@
 <title>Gafetes · Equipo de Recepción — CEDI 1110</title>
 <style>
   :root{
-    --azul:#0d2a6b;        /* banda corporativa Arium */
+    --azul:#0d2a6b;
     --azul2:#1a3f8f;
-    --acento:#f5b400;      /* acento dorado Arium */
+    --acento:#f5b400;
     --tinta:#1a2230;
     --gris:#5b6675;
     --linea:#d7dde6;
@@ -13,65 +13,90 @@
   html,body{margin:0}
   body{
     font-family:"Segoe UI",Roboto,Arial,sans-serif;
-    background:#0f1420;color:#e8edf5;
+    background:#0a0f1a;color:#e8edf5;
   }
 
-  /* ====== BARRA DE CONTROL (solo pantalla) ====== */
   .barra{
     position:sticky;top:0;z-index:10;
-    background:#151c2b;border-bottom:1px solid #26324a;
-    padding:14px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;
+    background:linear-gradient(135deg,#0d1a2e,#162240);
+    border-bottom:2px solid var(--acento);
+    padding:16px 22px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;
   }
-  .barra h1{font-size:16px;margin:0 16px 0 0;font-weight:700;letter-spacing:.3px}
+  .barra h1{font-size:17px;margin:0 16px 0 0;font-weight:700;letter-spacing:.3px}
+  .barra h1::before{content:"";display:inline-block;width:4px;height:18px;background:var(--acento);border-radius:2px;margin-right:10px;vertical-align:middle}
   .barra .sub{font-size:12px;color:#8ea0bd;font-weight:400}
   .campo{display:flex;flex-direction:column;gap:4px}
-  .campo label{font-size:11px;color:#93a2bd;text-transform:uppercase;letter-spacing:.5px}
+  .campo label{font-size:11px;color:var(--acento);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
   .campo input{
-    background:#0f1626;border:1px solid #2b3852;color:#e8edf5;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#e8edf5;
     border-radius:7px;padding:7px 10px;font-size:13px;min-width:190px;
+    transition:border-color .2s;
   }
-  .campo input:focus{outline:none;border-color:var(--azul2)}
+  .campo input:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 2px rgba(245,180,0,.15)}
   .chkbox{display:flex;align-items:center;gap:7px;font-size:13px;color:#c3cfe2;user-select:none}
   .btns{margin-left:auto;display:flex;gap:10px}
   button{
-    background:var(--azul2);color:#fff;border:0;border-radius:8px;
+    background:var(--azul);color:#fff;border:0;border-radius:8px;
     padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;
+    transition:all .15s;
   }
-  button.ghost{background:#22304a}
-  button:hover{filter:brightness(1.08)}
+  button.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+  button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  button.gold{background:var(--acento);color:var(--azul)}
+
+  .stats-bar{
+    display:flex;gap:20px;padding:12px 22px;font-size:13px;color:#8ea0bd;
+    background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.06);
+    align-items:center;flex-wrap:wrap;
+  }
+  .stats-bar .stat-num{font-size:18px;font-weight:700;color:var(--acento);margin-right:4px}
+  .stats-bar .search{
+    margin-left:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    color:#e8edf5;border-radius:20px;padding:6px 14px;font-size:12px;min-width:200px;
+  }
+  .stats-bar .search:focus{outline:none;border-color:var(--acento)}
+  .stats-bar .search::placeholder{color:#5a6a80}
+
   .nota{font-size:12px;color:#8ea0bd;padding:10px 22px 0}
 
-  /* ====== HOJAS ====== */
   #hojas{padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px}
   .page{
     width:192mm;background:#fff;color:var(--tinta);
-    padding:0;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.4);
+    padding:0;border-radius:8px;box-shadow:0 12px 50px rgba(0,0,0,.5);
     display:grid;grid-template-columns:repeat(3,1fr);
     gap:4mm;padding:6mm;
+    transition:transform .2s;
   }
+  .page:hover{transform:scale(1.005)}
 
-  /* ====== GAFETE ====== */
   .gafete{
-    height:82mm;border:1px dashed #c4ccd8;border-radius:10px;overflow:hidden;
+    height:82mm;border:1px dashed #c4ccd8;border-radius:12px;overflow:hidden;
     display:flex;flex-direction:column;background:#fff;position:relative;
     break-inside:avoid;page-break-inside:avoid;
+    transition:box-shadow .2s;
   }
+  .gafete:hover{box-shadow:0 4px 20px rgba(13,42,107,.15)}
   .banda{
     background:linear-gradient(135deg,var(--azul),var(--azul2));
     color:#fff;height:20mm;padding:5mm 5mm 0;position:relative;flex:none;
   }
+  .banda::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--acento)}
   .banda .empresa{font-size:12px;font-weight:800;letter-spacing:.4px;line-height:1.15}
   .banda .depto{font-size:9px;opacity:.9;margin-top:2px;letter-spacing:.6px;text-transform:uppercase}
   .logo{
     position:absolute;top:4mm;right:4mm;width:11mm;height:11mm;border-radius:8px;
     background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
-    display:flex;align-items:center;justify-content:center;font-size:8px;color:#eaf1ff;text-align:center;line-height:1.1;padding:1mm;
+    display:flex;align-items:center;justify-content:center;font-size:7px;color:#eaf1ff;text-align:center;line-height:1.1;padding:1mm;
+    font-weight:700;letter-spacing:.3px;
   }
   .avatar{
-    width:20mm;height:20mm;border-radius:50%;background:#eef2f8;border:3px solid #fff;
-    margin:-10mm auto 0;box-shadow:0 2px 8px rgba(0,0,0,.15);
+    width:20mm;height:20mm;border-radius:50%;border:3px solid #fff;
+    margin:-10mm auto 0;box-shadow:0 3px 12px rgba(0,0,0,.18);
     display:flex;align-items:center;justify-content:center;position:relative;z-index:2;
+    font-size:16px;font-weight:800;color:#fff;letter-spacing:.5px;
   }
+  .avatar.h{background:linear-gradient(135deg,var(--azul),var(--azul2))}
+  .avatar.m{background:linear-gradient(135deg,#8e3a7d,#b5468a)}
   .avatar svg{width:13mm;height:13mm}
   .cuerpo{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2mm 4mm 0}
   .nombre{font-size:13px;font-weight:800;color:var(--tinta);line-height:1.15;margin-top:1.5mm}
@@ -94,11 +119,10 @@
   .sexo-pill.h{background:var(--azul2)}
   .sexo-pill.m{background:#b5468a}
 
-  /* ====== IMPRESIÓN ====== */
   @media print{
     @page{size:letter;margin:10mm}
     body{background:#fff}
-    .barra,.nota{display:none!important}
+    .barra,.nota,.stats-bar{display:none!important}
     #hojas{padding:0;gap:0}
     .page{
       width:auto;box-shadow:none;border-radius:0;padding:0;margin:0;
@@ -128,15 +152,20 @@
   <label class="chkbox"><input type="checkbox" id="chk-sexo"> Mostrar etiqueta Hombre/Mujer</label>
   <div class="btns">
     <button class="ghost" onclick="resetPuestos()">Restablecer puestos</button>
-    <button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    <button class="gold" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
   </div>
 </div>
-<div class="nota">14 colaboradores · el <b>puesto</b> de cada gafete es editable (clic sobre el texto) y se guarda automáticamente. Se imprimen 9 gafetes por hoja con líneas de corte.</div>
+<div class="stats-bar">
+  <span><span class="stat-num" id="stat-total">14</span> colaboradores</span>
+  <span><span class="stat-num" id="stat-h">0</span> hombres</span>
+  <span><span class="stat-num" id="stat-m">0</span> mujeres</span>
+  <input class="search" type="text" id="buscar" placeholder="🔍 Buscar colaborador...">
+</div>
+<div class="nota">El <b>puesto</b> de cada gafete es editable (clic sobre el texto) y se guarda automaticamente. Se imprimen 9 gafetes por hoja con lineas de corte.</div>
 
 <div id="hojas"></div>
 
 <script>
-/* ==== EQUIPO (género deducido del nombre) ==== */
 const EQUIPO = [
   {n:"Jose Daniel Vasquez",        s:"H"},
   {n:"Abner Oseas Ortiz",          s:"H"},
@@ -154,23 +183,33 @@ const EQUIPO = [
   {n:"David Orlando Najarro",      s:"H"},
 ];
 
-/* Siluetas SVG */
-const SVG_H = `<svg viewBox="0 0 64 64" fill="#0b3d91" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="21" r="12"/><path d="M32 36c-12 0-21 7-21 17v3h42v-3c0-10-9-17-21-17z"/></svg>`;
-const SVG_M = `<svg viewBox="0 0 64 64" fill="#b5468a" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="20" r="11"/><path d="M32 33c-10 0-18 6-19.5 15L9 60h46l-3.5-12C50 39 42 33 32 33z"/><path d="M20 24c-3 4-4 10-4 14M44 24c3 4 4 10 4 14" stroke="#b5468a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+function iniciales(nombre){
+  const p = nombre.split(" ");
+  return (p[0][0]+(p[1]||p[0])[0]).toUpperCase();
+}
 
 const KEY = "gafetes_recepcion_1110";
 let puestos = JSON.parse(localStorage.getItem(KEY) || "{}");
 
 const $ = s => document.querySelector(s);
 
-function render(){
+function render(filtro){
   const empresa = $("#in-empresa").value;
   const depto   = $("#in-depto").value;
   const defPue  = $("#in-puesto").value;
   const hojas = $("#hojas");
   hojas.innerHTML = "";
+
+  const lista = filtro
+    ? EQUIPO.filter(p => p.n.toLowerCase().includes(filtro.toLowerCase()))
+    : EQUIPO;
+
+  $("#stat-total").textContent = lista.length;
+  $("#stat-h").textContent = lista.filter(p=>p.s==="H").length;
+  $("#stat-m").textContent = lista.filter(p=>p.s==="M").length;
+
   let page;
-  EQUIPO.forEach((p,i)=>{
+  lista.forEach((p,i)=>{
     if(i % 9 === 0){ page = document.createElement("div"); page.className="page"; hojas.appendChild(page); }
     const puesto = (puestos[p.n] ?? defPue);
     const esH = p.s === "H";
@@ -180,9 +219,9 @@ function render(){
       <div class="banda">
         <div class="empresa">${empresa}</div>
         <div class="depto">${depto}</div>
-        <div class="logo">LOGO</div>
+        <div class="logo">ARIUM</div>
       </div>
-      <div class="avatar">${esH?SVG_H:SVG_M}</div>
+      <div class="avatar ${esH?'h':'m'}">${iniciales(p.n)}</div>
       <div class="cuerpo">
         <div class="nombre">${p.n}</div>
         <div class="puesto" contenteditable="true" data-nombre="${p.n}">${puesto}</div>
@@ -193,7 +232,6 @@ function render(){
       </div>`;
     page.appendChild(g);
   });
-  // guardar puesto al editar
   document.querySelectorAll(".puesto").forEach(el=>{
     el.addEventListener("blur", e=>{
       puestos[e.target.dataset.nombre] = e.target.innerText.trim();
@@ -207,11 +245,12 @@ function resetPuestos(){
 }
 
 ["in-empresa","in-depto","in-puesto"].forEach(id=>{
-  $("#"+id).addEventListener("input", render);
+  $("#"+id).addEventListener("input", ()=>render($("#buscar").value));
 });
 $("#chk-sexo").addEventListener("change", e=>{
   document.body.classList.toggle("showsexo", e.target.checked);
 });
+$("#buscar").addEventListener("input", e=>render(e.target.value));
 
 render();
 </script>

@@ -22,7 +22,8 @@ h1,h2,h3{font-family:'Space Grotesk','Inter',sans-serif;color:var(--azul)}
 h1{font-size:1.6rem;font-weight:700}
 h2{font-size:1.15rem;font-weight:600;margin-bottom:12px}
 
-.header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:3px solid var(--azul)}
+.header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:3px solid var(--azul);position:relative}
+.header::after{content:"";position:absolute;bottom:-3px;left:0;width:120px;height:3px;background:var(--amarillo);border-radius:0 2px 2px 0}
 .header .logo{display:flex;align-items:center;gap:12px}
 .header .logo .marca{width:8px;height:36px;background:var(--amarillo);border-radius:4px}
 .header .meta{font-size:.82rem;color:#6b7280;text-align:right}
