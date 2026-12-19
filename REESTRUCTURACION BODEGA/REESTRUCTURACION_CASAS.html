@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang=es><head><meta charset=utf-8>
+<title>Reestructuración de Bodega por Rotación</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+ *{box-sizing:border-box} body{font-family:Segoe UI,Arial,sans-serif;background:#f3f5fa;color:#1b2333;margin:0;padding:28px}
+ .head{border-left:6px solid #f5b400;padding-left:14px} h1{color:#0d2a6b;margin:0;font-size:25px}
+ .sub{color:#5a6475;margin:4px 0 20px}
+ .obj{background:#0d2a6b;color:#fff;border-radius:12px;padding:16px 20px;margin-bottom:22px} .obj b{color:#f5b400}
+ .kpis{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+ .kpi{background:#fff;border-radius:12px;padding:15px 18px;box-shadow:0 1px 5px rgba(13,42,107,.08);border-top:4px solid #0d2a6b;flex:1;min-width:150px}
+ .kpi .n{font-size:26px;font-weight:800;color:#0d2a6b} .kpi .t{color:#5a6475;font-size:12px;margin-top:3px}
+ .kpi.ok{border-top-color:#1e8449} .kpi.ok .n{color:#1e8449} .kpi.am{border-top-color:#f5b400} .kpi.am .n{color:#8a6d00}
+ .card{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:20px;box-shadow:0 1px 5px rgba(13,42,107,.08)}
+ .card h2{color:#0d2a6b;margin:0 0 12px;font-size:18px;border-bottom:2px solid #eef1f8;padding-bottom:8px}
+ table{border-collapse:collapse;width:100%;font-size:12.5px} th{background:#0d2a6b;color:#fff;padding:8px} td{padding:6px 9px;border-bottom:1px solid #eef1f8;text-align:center}
+ td.l{text-align:left} .disp{font-weight:700;color:#1e8449}
+ .zf{background:#e7f3ec;color:#1e8449;font-weight:700;border-radius:5px} .zm{background:#fff8e6;color:#8a6d00;font-weight:700;border-radius:5px}
+ .zb{background:#eaeef7;color:#0d2a6b;font-weight:700;border-radius:5px} .zi{background:#f0eef7;color:#5b4b8a;font-weight:700;border-radius:5px}
+ .mapa{display:flex;flex-wrap:wrap;gap:6px} .apas{width:86px;border-radius:8px;padding:8px 4px;text-align:center;border:1px solid #e0e5f0}
+ .apas .pn{font-weight:800;font-size:13px} .apas .pc{font-size:10px;margin-top:2px;min-height:12px}
+ .leg span{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;margin-right:6px;font-weight:600}
+ .two{display:flex;gap:22px;flex-wrap:wrap} .two>div{flex:1;min-width:300px}
+ ul{margin:6px 0;padding-left:20px} li{margin:5px 0;font-size:13.5px} .ri{color:#d64541;font-weight:600} .op{color:#1e8449;font-weight:600}
+ .warn{background:#fff8e6;border-left:4px solid #f5b400;padding:12px 16px;border-radius:6px;color:#6b5600;font-size:13.5px;margin-top:10px}
+</style></head><body>
+<div class=head><h1>Reestructuración de Bodega por Rotación de Casa</h1></div>
+<p class=sub>Distribuidora Me Llega · Bodega 1110 El Frutal · 19/12/2026 · base: despachos reales 12 meses (Körber)</p>
+<div class=obj><b>OBJETIVO:</b> una bodega donde el producto que <b>más se despacha queda pegado a la rampa</b> y cada casa ocupa <b>pasillos completos y exclusivos</b>, para que el picking recorra menos, salga más rápido y no se mezcle producto de dos casas.</div>
+<div class=kpis>
+ <div class=kpi><div class=n>37</div><div class=t>Casas en bodega</div></div>
+ <div class=kpi><div class=n>527,125</div><div class=t>Cajas despachadas/mes</div></div>
+ <div class=kpi am><div class=n>137</div><div class=t>Pasillos-visita HOY (casas clave dispersas)</div></div>
+ <div class=kpi ok><div class=n>20</div><div class=t>Pasillos-visita propuesto</div></div>
+ <div class=kpi ok><div class=n>-85%</div><div class=t>Menos recorrido (casas clave)</div></div>
+</div>
+<div class=card><h2>1. El problema hoy: casas regadas</h2>
+<div class=two><div>
+<p>Las casas están dispersas por toda la bodega; el pickeador camina pasillos lejanos para un solo pedido y hay dos casas por pasillo (mezcla y error).</p>
+<ul><li><b>Mondelez</b> en <b>15 pasillos</b> · <b>Kraft Heinz</b> en <b>17</b> · <b>3M</b> en <b>16</b> · <b>Kenvue</b> en <b>13</b>.</li>
+<li>Solo las casas clave suman <b>137 "visitas a pasillo"</b>.</li>
+<li>El <b>57%</b> del despacho sale de <b>4 casas</b> (Tier A).</li></ul>
+</div><div><canvas id=ch height=240></canvas></div></div></div>
+<div class=card><h2>2. La lógica: la bodega es una "U"</h2>
+<p>Entrando por rampas: pierna izquierda = racks (P01 pegado a rampa → P21 al fondo); pierna derecha = islas (P24 fondo → P36 frente).</p>
+<p><b>Regla:</b> las casas se ordenan por venta real y se colocan <b>de la rampa hacia el fondo</b>. La de mayor despacho toma los primeros pasillos y las siguientes continúan hacia atrás; la cola de casas chicas se agrupa en las islas. Así el producto de alta salida hace el trayecto corto (la mayoría de los viajes del día).</p>
+<p class=leg><span class=zf>FRENTE P01–P07 · pegado a rampa</span><span class=zm>MEDIO P08–P15</span><span class=zb>FONDO P16–P20</span><span class=zi>ISLAS P24–P36 · cola</span></p></div>
+<div class=card><h2>3. Mapa propuesto (una casa por pasillo)</h2><div class=mapa><div class='apas zf'><div class='pn'>P01</div><div class='pc'>MONDELEZ</div></div><div class='apas zf'><div class='pn'>P02</div><div class='pc'>MONDELEZ</div></div><div class='apas zf'><div class='pn'>P03</div><div class='pc'>MONDELEZ</div></div><div class='apas zf'><div class='pn'>P04</div><div class='pc'>MONDELEZ</div></div><div class='apas zf'><div class='pn'>P05</div><div class='pc'>MONDELEZ</div></div><div class='apas zf'><div class='pn'>P06</div><div class='pc'>KRAFT HEINZ</div></div><div class='apas zf'><div class='pn'>P07</div><div class='pc'>KRAFT HEINZ</div></div><div class='apas zm'><div class='pn'>P08</div><div class='pc'>KRAFT HEINZ</div></div><div class='apas zm'><div class='pn'>P09</div><div class='pc'>CMI</div></div><div class='apas zm'><div class='pn'>P10</div><div class='pc'>COLOMBINA</div></div><div class='apas zm'><div class='pn'>P11</div><div class='pc'>HAN RAN</div></div><div class='apas zm'><div class='pn'>P12</div><div class='pc'>HAN RAN</div></div><div class='apas zm'><div class='pn'>P13</div><div class='pc'>MARAVILLA</div></div><div class='apas zm'><div class='pn'>P14</div><div class='pc'>UNILEVER</div></div><div class='apas zm'><div class='pn'>P15</div><div class='pc'>BEST</div></div><div class='apas zb'><div class='pn'>P16</div><div class='pc'>OLMECA</div></div><div class='apas zb'><div class='pn'>P17</div><div class='pc'>ABSORTEX</div></div><div class='apas zb'><div class='pn'>P18</div><div class='pc'>ABSORTEX</div></div><div class='apas zb'><div class='pn'>P19</div><div class='pc'>3M</div></div><div class='apas zb'><div class='pn'>P20</div><div class='pc'>3M</div></div><div class='apas zi'><div class='pn'>P36</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P33</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P34</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P32</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P31</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P30</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P29</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P28</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P27</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P26</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P25</div><div class='pc'>·</div></div><div class='apas zi'><div class='pn'>P24</div><div class='pc'>·</div></div></div>
+<p style='font-size:11.5px;color:#5a6475;margin-top:8px'>Verde=frente/alta · amarillo=medio · azul=fondo/baja · lila=islas. "·" = pasillo para la cola de casas chicas.</p></div>
+<div class=card><h2>4. Asignación por casa (ordenada por venta real)</h2>
+<table><thead><tr><th>Casa</th><th>Tier</th><th>Cajas/mes</th><th>%</th><th>Pasillos propuestos</th><th>Posic.</th><th>Hoy→Prop</th></tr></thead>
+<tbody><tr><td class='l'><b>MONDELEZ</b></td><td class='zf'>A</td><td>99,854</td><td>18.9%</td><td><b>P01, P02, P03, P04, P05</b></td><td>1009</td><td class='disp'>15→5</td></tr>
+<tr><td class='l'><b>KRAFT HEINZ</b></td><td class='zf'>A</td><td>49,450</td><td>9.4%</td><td><b>P06, P07, P08</b></td><td>519</td><td class='disp'>17→3</td></tr>
+<tr><td class='l'><b>CMI</b></td><td class='zf'>A</td><td>36,845</td><td>7.0%</td><td><b>P09</b></td><td>120</td><td class='disp'>5→1</td></tr>
+<tr><td class='l'><b>COLOMBINA</b></td><td class='zm'>B</td><td>24,804</td><td>4.7%</td><td><b>P10</b></td><td>222</td><td class='disp'>14→1</td></tr>
+<tr><td class='l'><b>HAN RAN</b></td><td class='zm'>B</td><td>23,976</td><td>4.5%</td><td><b>P11, P12</b></td><td>283</td><td class='disp'>11→2</td></tr>
+<tr><td class='l'><b>MARAVILLA</b></td><td class='zm'>B</td><td>20,087</td><td>3.8%</td><td><b>P13</b></td><td>25</td><td class='disp'>8→1</td></tr>
+<tr><td class='l'><b>UNILEVER</b></td><td class='zm'>B</td><td>19,352</td><td>3.7%</td><td><b>P14</b></td><td>74</td><td class='disp'>14→1</td></tr>
+<tr><td class='l'><b>BEST</b></td><td class='zm'>B</td><td>14,450</td><td>2.7%</td><td><b>P15</b></td><td>174</td><td class='disp'>13→1</td></tr>
+<tr><td class='l'><b>OLMECA</b></td><td class='zm'>B</td><td>13,724</td><td>2.6%</td><td><b>P16</b></td><td>41</td><td class='disp'>10→1</td></tr>
+<tr><td class='l'><b>ABSORTEX</b></td><td class='zm'>B</td><td>11,677</td><td>2.2%</td><td><b>P17, P18</b></td><td>341</td><td class='disp'>14→2</td></tr>
+<tr><td class='l'><b>3M</b></td><td class='zm'>B</td><td>11,670</td><td>2.2%</td><td><b>P19, P20</b></td><td>298</td><td class='disp'>16→2</td></tr>
+<tr><td class='l'><b>KENVUE</b></td><td class='zb'>C</td><td>10,284</td><td>2.0%</td><td><b>islas (compartido)</b></td><td>348</td><td class='disp'>13→islas</td></tr>
+<tr><td class='l'><b>KELLANOVA</b></td><td class='zb'>C</td><td>9,217</td><td>1.7%</td><td><b>islas (compartido)</b></td><td>142</td><td class='disp'>15→islas</td></tr>
+<tr><td class='l'><b>DOS PINOS</b></td><td class='zb'>C</td><td>8,992</td><td>1.7%</td><td><b>islas (compartido)</b></td><td>33</td><td class='disp'>9→islas</td></tr>
+<tr><td class='l'><b>PHILIPS</b></td><td class='zb'>C</td><td>7,947</td><td>1.5%</td><td><b>islas (compartido)</b></td><td>44</td><td class='disp'>11→islas</td></tr>
+<tr><td class='l'><b>PAINSA</b></td><td class='zb'>C</td><td>6,832</td><td>1.3%</td><td><b>islas (compartido)</b></td><td>3</td><td class='disp'>3→islas</td></tr>
+<tr><td class='l'><b>LIPTON</b></td><td class='zb'>C</td><td>6,177</td><td>1.2%</td><td><b>islas (compartido)</b></td><td>15</td><td class='disp'>8→islas</td></tr>
+<tr><td class='l'><b>ALEN</b></td><td class='zb'>C</td><td>6,146</td><td>1.2%</td><td><b>islas (compartido)</b></td><td>233</td><td class='disp'>10→islas</td></tr>
+<tr><td class='l'><b>GRUMA</b></td><td class='zi'>D</td><td>5,182</td><td>1.0%</td><td><b>islas (compartido)</b></td><td>19</td><td class='disp'>7→islas</td></tr>
+<tr><td class='l'><b>SOL</b></td><td class='zi'>D</td><td>4,752</td><td>0.9%</td><td><b>islas (compartido)</b></td><td>77</td><td class='disp'>11→islas</td></tr>
+<tr><td class='l'><b>DURACELL</b></td><td class='zi'>D</td><td>3,992</td><td>0.8%</td><td><b>islas (compartido)</b></td><td>67</td><td class='disp'>15→islas</td></tr>
+<tr><td class='l'><b>ALCSA</b></td><td class='zi'>D</td><td>3,726</td><td>0.7%</td><td><b>islas (compartido)</b></td><td>14</td><td class='disp'>6→islas</td></tr>
+<tr><td class='l'><b>MONDELEZ INT</b></td><td class='zi'>D</td><td>2,842</td><td>0.5%</td><td><b>islas (compartido)</b></td><td>40</td><td class='disp'>9→islas</td></tr>
+<tr><td class='l'><b>EDGEWELL</b></td><td class='zi'>D</td><td>1,149</td><td>0.2%</td><td><b>islas (compartido)</b></td><td>101</td><td class='disp'>16→islas</td></tr>
+<tr><td class='l'><b>BIOTEC</b></td><td class='zi'>D</td><td>1,086</td><td>0.2%</td><td><b>islas (compartido)</b></td><td>111</td><td class='disp'>13→islas</td></tr>
+<tr><td class='l'><b>MAXA</b></td><td class='zi'>D</td><td>998</td><td>0.2%</td><td><b>islas (compartido)</b></td><td>1</td><td class='disp'>1→islas</td></tr>
+<tr><td class='l'><b>PRO SALUD</b></td><td class='zi'>D</td><td>295</td><td>0.1%</td><td><b>islas (compartido)</b></td><td>7</td><td class='disp'>5→islas</td></tr>
+<tr><td class='l'><b>SPECTRUM</b></td><td class='zi'>D</td><td>96</td><td>0.0%</td><td><b>islas (compartido)</b></td><td>2</td><td class='disp'>2→islas</td></tr>
+<tr><td class='l'><b>NAVE</b></td><td class='zi'>D</td><td>86</td><td>0.0%</td><td><b>islas (compartido)</b></td><td>1</td><td class='disp'>1→islas</td></tr>
+<tr><td class='l'><b>BARISTA</b></td><td class='zi'>D</td><td>44</td><td>0.0%</td><td><b>islas (compartido)</b></td><td>3</td><td class='disp'>2→islas</td></tr>
+<tr><td class='l'><b>QUALA</b></td><td class='zi'>D</td><td>2</td><td>0.0%</td><td><b>islas (compartido)</b></td><td>1</td><td class='disp'>1→islas</td></tr>
+<tr><td class='l'><b>ASIMETRICO</b></td><td class='zi'>D</td><td>2</td><td>0.0%</td><td><b>islas (compartido)</b></td><td>6</td><td class='disp'>5→islas</td></tr><tr><td class='l'><b>HIDRAVIDA</b></td><td>—</td><td>115,234</td><td>21.9%</td><td>Bloque PISO-B (sueros · alto volumen apilado)</td><td>37</td><td>—</td></tr>
+<tr><td class='l'><b>BAT</b></td><td>—</td><td>5,000</td><td>0.9%</td><td>Zona tabaco/inflamables</td><td>0</td><td>—</td></tr>
+<tr><td class='l'><b>EMUSA</b></td><td>—</td><td>526</td><td>0.1%</td><td>P35 (cantones)</td><td>10</td><td>—</td></tr>
+<tr><td class='l'><b>FUJIAN</b></td><td>—</td><td>117</td><td>0.0%</td><td>P35 (cantones)</td><td>18</td><td>—</td></tr>
+<tr><td class='l'><b>TECNISPICE</b></td><td>—</td><td>96</td><td>0.0%</td><td>P35 (cantones)</td><td>11</td><td>—</td></tr></tbody></table></div>
+<div class=card><h2>5. Riesgos, límite real y recomendaciones</h2>
+<ul>
+<li class=op><b>Oportunidad:</b> consolidar baja el recorrido de las casas clave <b>~85%</b> y elimina casas mezcladas en un mismo pasillo → menos errores de picking, mejor IRA.</li>
+<li class=ri><b>Límite físico (importante para la decisión):</b> hay ~19 pasillos de rack y 12 islas; <b>Mondelez + Kraft Heinz solos ocupan 8 pasillos del frente</b>. No alcanza para dar pasillo exclusivo a las 34 casas. Por eso la <b>cola de 21 casas chicas</b> (juntas 15% del despacho) se <b>agrupa en islas/fondo</b> — ahí sí comparten zona. La exclusividad se reserva para las <b>11 casas clave</b> (62% del despacho).</li>
+<li class=ri><b>Costo del movimiento:</b> Mondelez y Kraft Heinz son cientos de tarimas. Ejecutar <b>por fases</b>, casa por casa, en ventana de baja operación, re-etiquetando ubicaciones en Körber a la par.</li>
+<li class=op><b>Arrancar por el mayor retorno:</b> las 3 de mayor venta (Hidravida, Mondelez, Kraft Heinz = <b>50%</b> del despacho). Hidravida va en bloque apilado PISO-B, no en racks, por su volumen.</li>
+</ul>
+<div class=warn><b>Cola a agrupar en islas/fondo:</b> KENVUE, KELLANOVA, DOS PINOS, PHILIPS, PAINSA, LIPTON, ALEN, GRUMA, SOL, DURACELL, ALCSA, MONDELEZ INT, EDGEWELL, BIOTEC, MAXA, PRO SALUD, SPECTRUM, NAVE, BARISTA, QUALA, ASIMETRICO.</div></div>
+<p style='font-size:11px;color:#8a93a6'>Fuente: Körber WMS — despachos HJ_TRANSACTIONS TranType 341 (12 meses) convertidos a cajas con factor oficial CJ; footprint de inventario (status A) y maestro de ubicaciones C001. Capacidad por pasillo validada con el motor de disponibilidad de la bodega.</p>
+<script>
+new Chart(document.getElementById('ch'),{type:'bar',data:{labels:["MONDELEZ", "KRAFT HEINZ", "CMI", "COLOMBINA", "HAN RAN", "MARAVILLA", "UNILEVER", "BEST", "OLMECA", "ABSORTEX", "3M", "KENVUE", "KELLANOVA", "DOS PINOS", "PHILIPS"],datasets:[{label:'Cajas/mes',data:[99854, 49450, 36845, 24804, 23976, 20087, 19352, 14450, 13724, 11677, 11670, 10284, 9217, 8992, 7947],backgroundColor:'#0d2a6b'}]},
+options:{indexAxis:'y',plugins:{legend:{display:false},title:{display:true,text:'Venta por casa (cajas/mes) — top 15'}},scales:{x:{ticks:{callback:v=>v.toLocaleString()}}}}});
+</script></body></html>
