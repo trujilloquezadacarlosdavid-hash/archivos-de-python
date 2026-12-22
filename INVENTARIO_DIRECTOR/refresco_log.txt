@@ -12523,3 +12523,33 @@ Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PH
   Vencido: 15,202 | <=30d: 789 | 31-60d: 2,189 | 61-90d: 132 | Vigente: 71,072
 Listo.
 [mar 22/12/2026  4:37:29.35] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 89,383 | Despacho 523,194 | Recibido 379,310 | Riesgo 18,311 (20.5%) | PLNER 1,138 | Rotacion 61d
+Listo.
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Extrayendo detalle a nivel LP...
+  1195 LPs Heinz
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\DETALLE_HEINZ.html  (287 KB)
+  Planeacion: 1,138 cajas / 10 SKUs / 42 LPs
+  Vencido: 15,202 | <=30d: 789 | 31-60d: 2,189 | 61-90d: 132 | Vigente: 71,072
+Listo.
+[mar 22/12/2026  5:37:28.04] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 89,383 | Despacho 523,194 | Recibido 379,310 | Riesgo 18,311 (20.5%) | PLNER 1,138 | Rotacion 61d
+Listo.
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Extrayendo detalle a nivel LP...
+  1195 LPs Heinz
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\DETALLE_HEINZ.html  (287 KB)
+  Planeacion: 1,138 cajas / 10 SKUs / 42 LPs
+  Vencido: 15,202 | <=30d: 789 | 31-60d: 2,189 | 61-90d: 132 | Vigente: 71,072
+Listo.
+[mar 22/12/2026  6:37:07.50] Refresco completado 
