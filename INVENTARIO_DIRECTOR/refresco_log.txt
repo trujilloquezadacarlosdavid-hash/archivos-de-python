@@ -12823,3 +12823,45 @@ Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PH
   Vencido: 15,573 | <=30d: 422 | 31-60d: 2,271 | 61-90d: 309 | Vigente: 67,246
 Listo.
 [dom 27/12/2026 14:55:01.45] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 85,821 | Despacho 526,919 | Recibido 379,310 | Riesgo 18,574 (21.6%) | PLNER 1,102 | Rotacion 59d
+Listo.
+Conectando a SQL...
+Traceback (most recent call last):
+  File "C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\EXTRAER_DETALLE_HEINZ.py", line 19, in <module>
+    conn = pyodbc.connect(SQL, timeout=30)
+pyodbc.OperationalError: ('08001', '[08001] [Microsoft][ODBC Driver 17 for SQL Server]Named Pipes Provider: Could not open a connection to SQL Server [53].  (53) (SQLDriverConnect); [08001] [Microsoft][ODBC Driver 17 for SQL Server]Login timeout expired (0); [08001] [Microsoft][ODBC Driver 17 for SQL Server]A network-related or instance-specific error has occurred while establishing a connection to SQL Server. Server is not found or not accessible. Check if instance name is correct and if SQL Server is configured to allow remote connections. For more information see SQL Server Books Online. (53)')
+[dom 27/12/2026 18:16:38.38] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 85,821 | Despacho 526,919 | Recibido 379,310 | Riesgo 18,574 (21.6%) | PLNER 1,102 | Rotacion 59d
+Listo.
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Extrayendo detalle a nivel LP...
+  1177 LPs Heinz
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\DETALLE_HEINZ.html  (284 KB)
+  Planeacion: 1,105 cajas / 10 SKUs / 42 LPs
+  Vencido: 15,573 | <=30d: 422 | 31-60d: 2,271 | 61-90d: 309 | Vigente: 67,246
+Listo.
+[lun 28/12/2026  3:43:14.23] Refresco completado 
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Calculando metricas...
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\INFOGRAFIA_SOP_DIRECTOR.html (23 KB)
+  Stock 85,821 | Despacho 526,919 | Recibido 379,310 | Riesgo 18,574 (21.6%) | PLNER 1,105 | Rotacion 59d
+Listo.
+Conectando a SQL...
+SKUs Kraft Heinz: 84
+Extrayendo detalle a nivel LP...
+  1177 LPs Heinz
+Generado: C:\Users\trujillo.c\OneDrive - Me Llega, S.A\Escritorio\ARCHIVOS DE PHYTON\INVENTARIO_DIRECTOR\DETALLE_HEINZ.html  (284 KB)
+  Planeacion: 1,105 cajas / 10 SKUs / 42 LPs
+  Vencido: 15,573 | <=30d: 422 | 31-60d: 2,271 | 61-90d: 309 | Vigente: 67,246
+Listo.
+[lun 28/12/2026  4:37:39.10] Refresco completado 
