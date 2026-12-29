@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cumpleañeros del Equipo · Recepción CEDI 1110</title>
+<meta name="claude:search" content="Hoja de cumpleañeros del equipo de Recepción del CEDI Bodega 1110 (Distribuidora Me Llega / Arium). Muestra 12 tarjetas, una por mes, con el día de cumpleaños de cada colaborador y resalta el mes actual y el próximo festejo. Es una cartelera festiva imprimible con los colores de la empresa.">
+<style>
+  :root{
+    --azul:#0d2a6b;
+    --azul2:#1a3f8f;
+    --oro:#f5b400;
+    --fondo:#f3f5fa;
+    --tinta:#1a2230;
+    --gris:#64708a;
+    --linea:#e2e7f0;
+    --h:#2a5bd0;      /* avatar hombre */
+    --m:#c0468f;      /* avatar mujer */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--fondo);
+    color:var(--tinta);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+
+  .wrap{max-width:1140px;margin:0 auto;padding:26px 22px 40px}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,var(--azul),var(--azul2));
+    color:#fff;border-radius:18px;padding:28px 30px;
+    box-shadow:0 14px 40px rgba(13,42,107,.28);
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;opacity:.18;
+    background-image:radial-gradient(circle at 12% 30%,var(--oro) 0 5px,transparent 6px),
+                     radial-gradient(circle at 85% 20%,#fff 0 4px,transparent 5px),
+                     radial-gradient(circle at 70% 75%,var(--oro) 0 4px,transparent 5px),
+                     radial-gradient(circle at 30% 85%,#fff 0 3px,transparent 4px),
+                     radial-gradient(circle at 50% 15%,#fff 0 3px,transparent 4px);
+    background-size:220px 160px;
+  }
+  .hero-top{position:relative;z-index:2;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .torta{
+    width:56px;height:56px;flex:none;border-radius:14px;
+    background:var(--oro);display:flex;align-items:center;justify-content:center;
+    font-size:30px;box-shadow:0 6px 16px rgba(0,0,0,.25);
+  }
+  .hero h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.3px}
+  .hero .sub{margin-top:3px;font-size:13.5px;color:#cdd8f2;font-weight:500}
+  .logo-pill{
+    margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    border-radius:10px;padding:8px 14px;font-weight:800;letter-spacing:1px;font-size:13px;
+  }
+
+  /* ---------- TOOLBAR ---------- */
+  .toolbar{
+    display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+    margin:18px 0 22px;
+  }
+  .chip{
+    background:#fff;border:1px solid var(--linea);border-radius:12px;
+    padding:10px 16px;display:flex;align-items:center;gap:10px;
+    box-shadow:0 2px 8px rgba(13,42,107,.05);font-size:13px;color:var(--gris);
+  }
+  .chip b{color:var(--tinta)}
+  .chip .num{font-size:20px;font-weight:800;color:var(--azul)}
+  .chip.prox .ico{font-size:18px}
+  .chip.prox b{color:var(--azul)}
+  .btns{margin-left:auto;display:flex;gap:10px}
+  button{
+    background:var(--azul);color:#fff;border:0;border-radius:11px;
+    padding:11px 20px;font-size:13.5px;font-weight:700;cursor:pointer;
+    transition:transform .12s,box-shadow .12s;
+  }
+  button.gold{background:var(--oro);color:var(--azul)}
+  button:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.18)}
+
+  /* ---------- GRID ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+
+  .mes{
+    background:#fff;border-radius:16px;overflow:hidden;
+    border:1px solid var(--linea);
+    box-shadow:0 6px 20px rgba(13,42,107,.07);
+    display:flex;flex-direction:column;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .mes:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(13,42,107,.14)}
+  .mes.hoy{outline:3px solid var(--oro);outline-offset:0}
+
+  .mes-cab{
+    --c:var(--azul);
+    background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#000 12%));
+    color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px;position:relative;
+  }
+  .mes-cab .emoji{font-size:22px}
+  .mes-cab .nm{font-size:17px;font-weight:800;letter-spacing:.3px;flex:1}
+  .mes-cab .cuenta{
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);
+    border-radius:20px;min-width:26px;height:26px;padding:0 9px;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+  }
+
+  .personas{padding:8px 12px 12px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .persona{
+    display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:12px;
+    transition:background .12s;
+  }
+  .persona:hover{background:#f6f8fd}
+  .persona.cumple-hoy{background:#fff7e0;border:1px solid var(--oro)}
+
+  .avatar{
+    width:42px;height:42px;flex:none;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;
+    box-shadow:0 3px 8px rgba(0,0,0,.14);
+  }
+  .avatar.h{background:linear-gradient(135deg,var(--h),#4175e6)}
+  .avatar.m{background:linear-gradient(135deg,var(--m),#d96bae)}
+
+  .pinfo{flex:1;min-width:0}
+  .pinfo .pn{font-size:14px;font-weight:700;color:var(--tinta);line-height:1.2}
+  .pinfo .pf{font-size:11.5px;color:var(--gris);margin-top:2px}
+
+  .dia{
+    flex:none;text-align:center;background:#eef2fb;border-radius:11px;
+    padding:4px 0 5px;width:46px;border:1px solid var(--linea);
+  }
+  .dia .d{font-size:19px;font-weight:800;color:var(--azul);line-height:1}
+  .dia .mm{font-size:9px;font-weight:700;color:var(--gris);letter-spacing:.8px;text-transform:uppercase;margin-top:2px}
+
+  .vacio{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;padding:22px 10px;color:#9aa6bd;text-align:center;
+  }
+  .vacio .glob{font-size:26px;opacity:.7}
+  .vacio span{font-size:12.5px;font-weight:600}
+
+  .pie{
+    text-align:center;margin-top:26px;color:var(--gris);font-size:12px;
+  }
+  .pie b{color:var(--azul)}
+
+  @media print{
+    @page{size:letter portrait;margin:10mm}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .toolbar .btns{display:none}
+    .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+    .mes{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+    .hero{box-shadow:none}
+    .mes:hover,.persona:hover{transform:none;background:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="torta">🎂</div>
+      <div>
+        <h1>Cumpleañeros del Equipo</h1>
+        <div class="sub">Recepción · CEDI Bodega 1110 · Distribuidora Me Llega</div>
+      </div>
+      <div class="logo-pill">ARIUM</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="chip"><span class="num" id="n-total">0</span> colaboradores</div>
+    <div class="chip"><span class="num" id="n-meses">0</span> meses con festejo</div>
+    <div class="chip prox"><span class="ico">🎉</span> Próximo: <b id="n-prox">—</b></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="pie">
+    Hecho con cariño para el <b>Equipo de Recepción 1110</b> · Que no se nos pase ni un solo pastel 🎈
+  </div>
+
+</div>
+
+<script>
+/* ======= DATOS (edita aquí si hay que corregir algo) =======
+   s: "H" hombre / "M" mujer   ·   d/m = día / mes */
+const DATA = [
+  {n:"Manuel Hernández",    s:"H", d:5,  m:1 },
+  {n:"Dorcas Castro",       s:"M", d:28, m:2 },
+  {n:"Josué Hernández",     s:"H", d:15, m:3 },
+  {n:"Celeste Orellana",    s:"M", d:18, m:3 },
+  {n:"Cristian Ical",       s:"H", d:28, m:4 },
+  {n:"Wilian Damián",       s:"H", d:19, m:6 },
+  {n:"Estrella Salguero",   s:"M", d:18, m:7 },
+  {n:"David Najarro",       s:"H", d:16, m:8 },
+  {n:"María Valiente",      s:"M", d:16, m:8 },
+  {n:"Francisco Bautista",  s:"H", d:19, m:9 },
+  {n:"Celeste Álvarez",     s:"M", d:4,  m:10},
+  {n:"Antony Reyes",        s:"H", d:18, m:11},
+  {n:"Carlos Trujillo",     s:"H", d:27, m:11},
+];
+
+const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
+               "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const ABR   = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+const EMOJI = ["❄️","💘","🌱","🌸","🌼","☀️","🏖️","🌻","🍂","🎃","🍁","🎄"];
+const COLOR = ["#2a5bd0","#d6477f","#239b73","#5d9b32","#c99400","#d98f1f",
+               "#e0662a","#c0443b","#2f7d9e","#b5468a","#8a5a2b","#1f7a4d"];
+
+function iniciales(nombre){
+  const p = nombre.trim().split(/\s+/);
+  return (p[0][0] + (p[1]||p[0])[0]).toUpperCase();
+}
+function pad(n){return String(n).padStart(2,"0");}
+
+const hoy = new Date();
+const hoyM = hoy.getMonth()+1, hoyD = hoy.getDate();
+
+function render(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  let mesesConFestejo = 0;
+
+  for(let m=1;m<=12;m++){
+    const gente = DATA.filter(p=>p.m===m).sort((a,b)=>a.d-b.d);
+    if(gente.length) mesesConFestejo++;
+
+    const card = document.createElement("div");
+    card.className = "mes" + (m===hoyM ? " hoy":"");
+
+    let personasHTML = "";
+    if(gente.length){
+      personasHTML = `<div class="personas">` + gente.map(p=>{
+        const hoyCumple = (p.m===hoyM && p.d===hoyD);
+        return `
+          <div class="persona ${hoyCumple?'cumple-hoy':''}">
+            <div class="avatar ${p.s==='H'?'h':'m'}">${iniciales(p.n)}</div>
+            <div class="pinfo">
+              <div class="pn">${p.n} ${hoyCumple?'🎉':''}</div>
+              <div class="pf">${p.d} de ${MESES[p.m-1]}</div>
+            </div>
+            <div class="dia"><div class="d">${p.d}</div><div class="mm">${ABR[m-1]}</div></div>
+          </div>`;
+      }).join("") + `</div>`;
+    } else {
+      personasHTML = `<div class="vacio"><div class="glob">🎈</div><span>Sin cumpleaños este mes</span></div>`;
+    }
+
+    card.innerHTML = `
+      <div class="mes-cab" style="--c:${COLOR[m-1]}">
+        <span class="emoji">${EMOJI[m-1]}</span>
+        <span class="nm">${MESES[m-1]}</span>
+        <span class="cuenta">${gente.length}</span>
+      </div>
+      ${personasHTML}`;
+    grid.appendChild(card);
+  }
+
+  // stats
+  document.getElementById("n-total").textContent = DATA.length;
+  document.getElementById("n-meses").textContent = mesesConFestejo;
+
+  // próximo cumpleaños desde hoy
+  const conDist = DATA.map(p=>{
+    let dist = (p.m-hoyM)*40 + (p.d-hoyD);   // orden circular aproximado
+    if(p.m<hoyM || (p.m===hoyM && p.d<hoyD)) dist += 520;
+    return {...p, dist};
+  }).sort((a,b)=>a.dist-b.dist);
+  const px = conDist[0];
+  document.getElementById("n-prox").textContent =
+    `${px.n} — ${px.d} de ${MESES[px.m-1]}`;
+}
+render();
+</script>
+</body>
+</html>
