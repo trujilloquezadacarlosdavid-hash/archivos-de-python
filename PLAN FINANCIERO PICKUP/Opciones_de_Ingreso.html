@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opciones de Ingreso — Tus tardes + domingo + 2 motos</title>
+<style>
+  :root{
+    --azul:#0d2a6b; --azul2:#17429c; --amar:#f5b400; --bg:#f3f5fa;
+    --card:#ffffff; --tinta:#1b2433; --muted:#5b6b86; --linea:#e3e8f1;
+    --ok:#1e8449; --okbg:#e8f6ee; --rojo:#d64541; --rojobg:#fdeceb;
+    --cash:#1e8449; --negocio:#17429c; --activo:#b8860b;
+    --sombra:0 2px 10px rgba(13,42,107,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--tinta);line-height:1.55}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  header.top{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;border-radius:18px;padding:26px 24px;box-shadow:var(--sombra)}
+  header.top h1{margin:0 0 6px;font-size:1.55rem;letter-spacing:.2px}
+  header.top p{margin:0;opacity:.92;font-size:1rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 12px;border-radius:999px;font-size:.84rem}
+  .chip b{color:var(--amar)}
+  h2{color:var(--azul);font-size:1.22rem;margin:30px 0 4px;display:flex;align-items:center;gap:9px}
+  h2 .n{background:var(--amar);color:var(--azul);width:27px;height:27px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;flex:0 0 auto}
+  .sub{color:var(--muted);margin:2px 0 14px;font-size:.95rem}
+
+  .key{background:#fffaf0;border:1px solid #f3e2b8;border-left:5px solid var(--amar);border-radius:12px;padding:16px 18px;margin:10px 0}
+  .key b{color:var(--azul)}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .three .box{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:14px;box-shadow:var(--sombra)}
+  .three .box h4{margin:0 0 6px;font-size:.98rem}
+  .three .box.cash h4{color:var(--cash)} .three .box.negocio h4{color:var(--negocio)} .three .box.activo h4{color:var(--activo)}
+  .three .box p{margin:0;font-size:.88rem;color:var(--muted)}
+
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+  .f{cursor:pointer;user-select:none;background:#fff;border:1.5px solid var(--linea);color:var(--muted);padding:7px 14px;border-radius:999px;font-size:.86rem;font-weight:600;transition:.15s}
+  .f:hover{border-color:var(--azul2)}
+  .f.on{background:var(--azul);border-color:var(--azul);color:#fff}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .op{background:var(--card);border:1px solid var(--linea);border-radius:14px;padding:16px 16px 14px;box-shadow:var(--sombra);display:flex;flex-direction:column}
+  .op .tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-bottom:9px;width:fit-content}
+  .tag.cash{background:var(--okbg);color:var(--cash)}
+  .tag.negocio{background:#e9f0fb;color:var(--negocio)}
+  .tag.activo{background:#fdf3dc;color:var(--activo)}
+  .op h3{margin:0 0 4px;font-size:1.08rem;color:var(--azul)}
+  .op .lead{font-size:.9rem;color:var(--muted);margin:0 0 12px}
+  .op .meta{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:.84rem;margin:0 0 12px;padding:10px;background:#f7f9fd;border-radius:9px}
+  .op .meta span.k{color:var(--muted)} .op .meta span.v{font-weight:600;text-align:right}
+  .op .como{font-size:.86rem;background:#fffaf0;border:1px dashed #e8cf8f;border-radius:9px;padding:9px 11px;margin-top:auto}
+  .op .como b{color:var(--azul)}
+  .stars{color:var(--amar);letter-spacing:1px}
+
+  .calc{background:var(--card);border:1px solid var(--linea);border-radius:14px;padding:18px;box-shadow:var(--sombra)}
+  .calc .row{display:flex;align-items:center;gap:12px;margin:12px 0}
+  .calc label{flex:0 0 220px;font-size:.9rem}
+  .calc input[type=range]{flex:1;accent-color:var(--azul)}
+  .calc .val{flex:0 0 96px;text-align:right;font-weight:700;color:var(--azul)}
+  .calc .out{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .calc .out .o{background:#f7f9fd;border-radius:10px;padding:12px;text-align:center}
+  .calc .out .o .big{font-size:1.5rem;font-weight:800;color:var(--azul)}
+  .calc .out .o.verde .big{color:var(--ok)}
+  .calc .out .o small{color:var(--muted);display:block;font-size:.76rem;margin-top:2px}
+
+  table.cmp{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--sombra);font-size:.86rem}
+  table.cmp th,table.cmp td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--linea)}
+  table.cmp th{background:var(--azul);color:#fff;font-weight:600}
+  table.cmp tr:nth-child(even) td{background:#f8fafd}
+  table.cmp td.c{text-align:center}
+
+  .seq{counter-reset:s;display:grid;gap:10px;margin-top:8px}
+  .seq .step{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:14px 16px 14px 54px;position:relative;box-shadow:var(--sombra)}
+  .seq .step::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:28px;height:28px;background:var(--azul);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+  .seq .step b{color:var(--azul)}
+  .seq .step .t{font-size:.76rem;color:var(--activo);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+
+  .reglas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .reglas div{background:var(--card);border:1px solid var(--linea);border-left:4px solid var(--ok);border-radius:10px;padding:11px 13px;font-size:.88rem}
+  .reglas div.r{border-left-color:var(--rojo)}
+  .reglas b{color:var(--azul)}
+
+  .foot{margin-top:28px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--linea);padding-top:14px}
+  .foot a{color:var(--azul2)}
+  .disc{background:#fdeceb;border:1px solid #f3c2bf;border-radius:10px;padding:11px 14px;font-size:.82rem;color:#7a241f;margin-top:14px}
+  @media(max-width:760px){.three,.cards,.calc .out,.reglas{grid-template-columns:1fr}.calc .row{flex-wrap:wrap}.calc label{flex-basis:100%}.calc .val{flex-basis:70px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Opciones de ingreso que caben en TU horario</h1>
+    <p>Rankeadas por cuánto estorban tu trabajo fijo y qué tan rápido recuperás lo invertido.</p>
+    <div class="chips">
+      <span class="chip">⏰ Libre: <b>tardes (después de la 1 PM)</b></span>
+      <span class="chip">📅 <b>Domingo completo</b> disponible</span>
+      <span class="chip">🏍️ Tenés <b>2 motos</b> (vos + esposa)</span>
+      <span class="chip">🎯 Meta: <b>negocio propio</b>, no solo chamba</span>
+    </div>
+  </header>
+
+  <h2><span class="n">1</span>La idea clave antes de elegir</h2>
+  <p class="sub">No todas las opciones son lo mismo. Separá tres cosas y usá cada una para lo que sirve:</p>
+  <div class="three">
+    <div class="box cash">
+      <h4>💵 CASH YA</h4>
+      <p>Cambiás tu tiempo o tu moto por plata rápida. Entra casi de inmediato, pero si parás, para. Sirve para <b>cubrir la cuota sin tocar tu capital</b> mientras arranca lo demás.</p>
+    </div>
+    <div class="box negocio">
+      <h4>🏗️ NEGOCIO PROPIO</h4>
+      <p>Construís algo que crece y un día camina sin vos (clientes, inventario, nombre). Más lento al inicio, pero es lo que de verdad querés. Aquí va la <b>reventa de zapatos/ropa</b>.</p>
+    </div>
+    <div class="box activo">
+      <h4>🏍️ ACTIVO TRABAJANDO</h4>
+      <p>Poné la <b>2.ª moto</b> (la que no usás) a generar sin quitarte tiempo: rentada o con un repartidor al %. Es capital que ya tenés parado.</p>
+    </div>
+  </div>
+  <div class="key">La jugada inteligente es <b>combinar las tres</b>: el CASH paga la cuota desde la semana 1, el ACTIVO suma sin robarte horas, y el NEGOCIO crece en tus tardes y domingos hasta ser tu ingreso principal. Al final de la hoja te dejo el orden exacto.</div>
+
+  <h2><span class="n">2</span>Catálogo de opciones</h2>
+  <p class="sub">Tocá un filtro para ver solo lo que te interesa. Las ⭐ = qué tan bien calza con tu caso (horario + motos + meta).</p>
+  <div class="filtros" id="filtros">
+    <span class="f on" data-f="all">Todas</span>
+    <span class="f" data-f="moto">Usa moto 🏍️</span>
+    <span class="f" data-f="poca">Poca inversión 💵</span>
+    <span class="f" data-f="negocio">Se vuelve negocio 🏗️</span>
+    <span class="f" data-f="domingo">Ideal domingo 📅</span>
+  </div>
+
+  <div class="cards" id="cards">
+
+    <!-- A -->
+    <div class="op" data-cat="moto poca">
+      <span class="tag cash">Cash ya</span>
+      <h3>Delivery por app en la tarde</h3>
+      <p class="lead">PedidosYa, Uber, inDrive. Prendés la app al salir del trabajo y ganás por entrega. <span class="stars">★★★★★</span></p>
+      <div class="meta">
+        <span class="k">Inversión</span><span class="v">Q0 (ya tenés moto)</span>
+        <span class="k">Horario</span><span class="v">Tarde + domingo</span>
+        <span class="k">Ganancia</span><span class="v">~Q1,500–3,500 / mes*</span>
+        <span class="k">Recuperás</span><span class="v">Inmediato</span>
+        <span class="k">Riesgo</span><span class="v">Bajo</span>
+      </div>
+      <div class="como"><b>Arrancá:</b> necesitás DPI, licencia tipo M y cuenta bancaria. Registrate en 1–2 apps y rodá las horas pico (12–2 PM y 6–9 PM). *El monto depende de horas y zona; la app te muestra estimado antes de aceptar.</div>
+    </div>
+
+    <!-- B -->
+    <div class="op" data-cat="moto poca negocio">
+      <span class="tag negocio">Negocio (empieza como cash)</span>
+      <h3>Mensajería y mandados propios</h3>
+      <p class="lead">Repartidor de confianza para tiendas, farmacias, comedores y oficinas de tu zona. Sin app de por medio: tus clientes, tu precio. <span class="stars">★★★★★</span></p>
+      <div class="meta">
+        <span class="k">Inversión</span><span class="v">Q0–500 (volantes)</span>
+        <span class="k">Horario</span><span class="v">Tarde + domingo</span>
+        <span class="k">Ganancia</span><span class="v">~Q2,000–5,000 / mes</span>
+        <span class="k">Recuperás</span><span class="v">Semanas 1–3</span>
+        <span class="k">Riesgo</span><span class="v">Bajo</span>
+      </div>
+      <div class="como"><b>Arrancá:</b> ofrecé "entregas a domicilio" a 5–8 negocios cerca de tu casa con tarifa fija por entrega o iguala mensual. Cuando tengas más pedidos que manos, metés la 2.ª moto con un repartidor → ahí se vuelve negocio.</div>
+    </div>
+
+    <!-- C -->
+    <div class="op" data-cat="moto negocio">
+      <span class="tag activo">Activo trabajando</span>
+      <h3>Poné la 2.ª moto a producir</h3>
+      <p class="lead">La moto de tu esposa, si está parada, puede rentarse a un repartidor o ponerle a alguien al %. No te quita tiempo. <span class="stars">★★★★☆</span></p>
+      <div class="meta">
+        <span class="k">Inversión</span><span class="v">Q0 (ya la tenés)</span>
+        <span class="k">Horario</span><span class="v">No usa tu tiempo</span>
+        <span class="k">Ganancia</span><span class="v">~Q1,500–3,500 / mes</span>
+        <span class="k">Recuperás</span><span class="v">Desde la semana 1</span>
+        <span class="k">Riesgo</span><span class="v">Medio (cuidado del activo)</span>
+      </div>
+      <div class="como"><b>Arrancá:</b> en el mercado se renta ~Q250–300/día o por semana. Dejá por ESCRITO quién paga daños, mantenimiento y combustible, pedí depósito y DPI, y empezá con alguien de confianza. Mirá la calculadora de abajo.</div>
+    </div>
+
+    <!-- D -->
+    <div class="op" data-cat="poca negocio domingo moto">
+      <span class="tag negocio">Negocio propio</span>
+      <h3>Reventa de zapatos / ropa por lote</h3>
+      <p class="lead">Tu idea. Comprás lote barato (saldos, liquidación) y revendés con margen. <b>No se pudre</b> como la verdura: la mercadería te espera. <span class="stars">★★★★★</span></p>
+      <div class="meta">
+        <span class="k">Inversión</span><span class="v">Q1,500–5,000 (arranque)</span>
+        <span class="k">Horario</span><span class="v">Comprás 1 vez, vendés tarde/domingo</span>
+        <span class="k">Ganancia</span><span class="v">50–120% sobre lo invertido</span>
+        <span class="k">Recuperás</span><span class="v">2–6 semanas por lote</span>
+        <span class="k">Riesgo</span><span class="v">Medio (elegir bien el lote)</span>
+      </div>
+      <div class="como"><b>Arrancá:</b> comprá 1 lote CHICO primero (10–20 pares) para probar qué se vende. Vendé por Facebook Marketplace + grupos de tu zona + tu app <b>Mi Tienda</b> + lives el domingo, y entregá en moto. Reinvertí la ganancia en el siguiente lote.</div>
+    </div>
+
+    <!-- E -->
+    <div class="op" data-cat="domingo negocio">
+      <span class="tag negocio">Negocio propio</span>
+      <h3>Pacas de ropa americana</h3>
+      <p class="lead">Modelo probado en Guatemala: comprás la paca, clasificás y vendés por pieza. Ticket más alto que zapatos sueltos. <span class="stars">★★★★☆</span></p>
+      <div class="meta">
+        <span class="k">Inversión</span><span class="v">Q800–2,500 por paca</span>
+        <span class="k">Horario</span><span class="v">Clasificás y vendés el domingo</span>
+        <span class="k">Ganancia</span><span class="v">80–200% si clasificás bien</span>
+        <span class="k">Recuperás</span><span class="v">2–5 semanas por paca</span>
+        <span class="k">Riesgo</span><span class="v">Medio (calidad de la paca)</span>
+      </div>
+      <div class="como"><b>Arrancá:</b> comprá 1 paca de categoría que conozcas (p. ej. ropa de niño o jeans). El domingo clasificás en 1.ª / 2.ª / "remate". Vendé lo bueno por foto, saldá el resto en bolsón. Elegí al proveedor por recomendación, no por el más barato.</div>
+    </div>
+
+    <!-- F -->
+    <div class="op" data-cat="poca negocio">
+      <span class="tag cash">Cash de temporada</span>
+      <h3>Productos por temporada</h3>
+      <p class="lead">Golpes puntuales de alta rotación: útiles escolares (enero), estrenos y ponche (diciembre), flores/regalos (fechas). <span class="stars">★★★☆☆</span></p>
+      <div class="meta">
+        <span class="k">Inversión</span><span class="v">Q1,000–4,000 por temporada</span>
+        <span class="k">Horario</span><span class="v">Tarde/domingo, pocas semanas</span>
+        <span class="k">Ganancia</span><span class="v">40–100% en la ventana</span>
+        <span class="k">Recuperás</span><span class="v">Dentro de la temporada</span>
+        <span class="k">Riesgo</span><span class="v">Medio-alto (si no vendés a tiempo)</span>
+      </div>
+      <div class="como"><b>Arrancá:</b> usalo como complemento, NO como base. Comprá contra demanda ya vista (lo que la gente YA busca esa fecha) y no te quedés con sobrante caro. Enero (útiles) es el más seguro.</div>
+    </div>
+
+  </div>
+
+  <h2><span class="n">3</span>Calculadora: ¿cuánto te deja la 2.ª moto parada?</h2>
+  <p class="sub">Ponele números a rentarla o ponerle repartidor. Movelo según lo que negociés.</p>
+  <div class="calc">
+    <div class="row">
+      <label>Lo que te pagan por día (Q)</label>
+      <input type="range" id="dia" min="100" max="350" step="10" value="250">
+      <span class="val" id="diaV">Q250</span>
+    </div>
+    <div class="row">
+      <label>Días rentada por semana</label>
+      <input type="range" id="dias" min="1" max="7" step="1" value="6">
+      <span class="val" id="diasV">6</span>
+    </div>
+    <div class="row">
+      <label>Gasto tuyo al mes (mant./seguro) (Q)</label>
+      <input type="range" id="gasto" min="0" max="1500" step="50" value="500">
+      <span class="val" id="gastoV">Q500</span>
+    </div>
+    <div class="out">
+      <div class="o"><div class="big" id="bruto">—</div><small>Entra al mes (bruto)</small></div>
+      <div class="o verde"><div class="big" id="neto">—</div><small>Te queda libre al mes</small></div>
+      <div class="o"><div class="big" id="anual">—</div><small>Libre al año</small></div>
+    </div>
+  </div>
+
+  <h2><span class="n">4</span>Comparación rápida</h2>
+  <p class="sub">De menor a mayor inversión. La columna "calce" es qué tan bien va con tu horario, tus motos y tu meta.</p>
+  <table class="cmp">
+    <thead><tr><th>Opción</th><th>Tipo</th><th class="c">Inversión</th><th class="c">Ganancia/mes*</th><th class="c">Recupera</th><th class="c">Calce</th></tr></thead>
+    <tbody>
+      <tr><td>Delivery por app (tarde)</td><td>Cash</td><td class="c">Q0</td><td class="c">Q1,500–3,500</td><td class="c">Ya</td><td class="c">★★★★★</td></tr>
+      <tr><td>2.ª moto rentada</td><td>Activo</td><td class="c">Q0</td><td class="c">Q1,500–3,500</td><td class="c">Sem. 1</td><td class="c">★★★★☆</td></tr>
+      <tr><td>Mensajería propia</td><td>Negocio</td><td class="c">Q0–500</td><td class="c">Q2,000–5,000</td><td class="c">Sem. 1–3</td><td class="c">★★★★★</td></tr>
+      <tr><td>Pacas de ropa</td><td>Negocio</td><td class="c">Q800–2,500</td><td class="c">var.</td><td class="c">2–5 sem.</td><td class="c">★★★★☆</td></tr>
+      <tr><td>Reventa de zapatos/ropa</td><td>Negocio</td><td class="c">Q1,500–5,000</td><td class="c">var.</td><td class="c">2–6 sem.</td><td class="c">★★★★★</td></tr>
+      <tr><td>Productos de temporada</td><td>Cash</td><td class="c">Q1,000–4,000</td><td class="c">por ventana</td><td class="c">en temporada</td><td class="c">★★★☆☆</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">5</span>El orden inteligente (tu secuencia)</h2>
+  <p class="sub">No arranques todo a la vez. Este orden te da cash desde ya y construye el negocio sin ahogarte.</p>
+  <div class="seq">
+    <div class="step"><span class="t">Semana 1–2 · cash inmediato</span><br><b>Delivery en la tarde con tu moto.</b> Entra plata desde el primer día para ir cubriendo la cuota de Q3,563 <u>sin tocar tu capital</u>. Además te enseña las zonas y la dinámica de entregas.</div>
+    <div class="step"><span class="t">Semana 1–2 · activo en paralelo</span><br><b>Poné la 2.ª moto a trabajar</b> (rentada o con repartidor de confianza). Ingreso que no te quita ni una hora. Dejá todo por escrito.</div>
+    <div class="step"><span class="t">Semana 2–4 · construir el negocio</span><br><b>Arrancá la reventa de zapatos/ropa con un lote CHICO.</b> Vendé en tus tardes y el domingo por Facebook + Mi Tienda + lives, entregá en moto. Reinvertí la ganancia en el siguiente lote.</div>
+    <div class="step"><span class="t">Mes 2–3 · doblá lo que jale</span><br><b>Quedate con lo que mejor te resultó</b> y metele más capital solo a eso. Si la reventa vuela, el delivery pasa a ser el respaldo, no la base.</div>
+    <div class="step"><span class="t">Mes 3+ · el salto grande</span><br><b>El pickup + reventa por ruta</b> (tu otro plan) es la jugada mayor cuando ya tengas flujo probado y la cuota bajo control. Para entonces ya sabrás vender y ya tendrás clientes.</div>
+  </div>
+
+  <h2><span class="n">6</span>Reglas de oro (para no quemar el capital)</h2>
+  <div class="reglas">
+    <div><b>Capital es capital.</b> El dinero del negocio NO se mezcla con el gasto de la casa ni con la cuota. Caja aparte.</div>
+    <div><b>Probá chico antes de grande.</b> Primer lote pequeño. Si vende, repetís y crecés. Si no, perdiste poco y aprendiste.</div>
+    <div><b>Reinvertí la ganancia.</b> Las primeras 4–6 semanas, lo que ganes del negocio vuelve al negocio, no a antojos.</div>
+    <div><b>La cuota se paga sola del CASH.</b> Delivery + moto rentada cubren la cuota; el negocio queda libre para crecer.</div>
+    <div class="r"><b>Al inicio, nada fiado.</b> Todo de contado hasta que conozcás a tus clientes. Fiar sin control mata el capital.</div>
+    <div class="r"><b>La 2.ª moto, con contrato.</b> Quién paga daños, mantenimiento, combustible y qué pasa si choca. Por escrito y con depósito.</div>
+  </div>
+
+  <div class="disc">⚠️ <b>Nota:</b> no soy asesor financiero licenciado. Los rangos de ganancia son estimados de referencia para que decidas con números, no promesas; dependen de las horas que le metás, tu zona y qué tan bien compres. Validá tarifas y requisitos directamente en cada app/proveedor antes de comprometer dinero.</div>
+
+  <div class="foot">
+    Parte del paquete <b>PLAN FINANCIERO PICKUP</b> · Hecho para Carlos · 30-dic-2026<br>
+    Fuentes consultadas:
+    <a href="https://dplnews.com/?p=204237">PedidosYa busca repartidores (requisitos e ingresos)</a> ·
+    <a href="https://www.uber.com/es-GT/drive/requirements">Uber GT — requisitos para socios</a> ·
+    <a href="https://www.uber.com/gt/es/e/deliver/villa-nueva-gu-gt/">Uber — repartidor Villa Nueva</a> ·
+    <a href="https://newsinamerica.com/pdcc/noticias/gerenciales/2025/indrive-transforma-la-movilidad-en-guatemala-con-ingresos-justos-y-flexibles/">inDrive Guatemala</a>
+    <br><span style="color:#9aa7bd">Datos de apps y renta de moto tomados de páginas de 2023–2025; confirmá precios y condiciones vigentes antes de firmar.</span>
+  </div>
+
+</div>
+
+<script>
+  // Filtros
+  const fs=document.querySelectorAll('#filtros .f'), ops=document.querySelectorAll('#cards .op');
+  fs.forEach(f=>f.addEventListener('click',()=>{
+    fs.forEach(x=>x.classList.remove('on')); f.classList.add('on');
+    const v=f.dataset.f;
+    ops.forEach(o=>{o.style.display=(v==='all'||o.dataset.cat.includes(v))?'flex':'none';});
+  }));
+
+  // Calculadora moto
+  const Q=n=>'Q'+Math.round(n).toLocaleString('es-GT');
+  const dia=document.getElementById('dia'),dias=document.getElementById('dias'),gasto=document.getElementById('gasto');
+  function calc(){
+    document.getElementById('diaV').textContent=Q(+dia.value);
+    document.getElementById('diasV').textContent=dias.value;
+    document.getElementById('gastoV').textContent=Q(+gasto.value);
+    const bruto=(+dia.value)*(+dias.value)*4.33;
+    const neto=bruto-(+gasto.value);
+    document.getElementById('bruto').textContent=Q(bruto);
+    document.getElementById('neto').textContent=Q(neto);
+    document.getElementById('anual').textContent=Q(neto*12);
+  }
+  [dia,dias,gasto].forEach(e=>e.addEventListener('input',calc)); calc();
+</script>
+</body>
+</html>
