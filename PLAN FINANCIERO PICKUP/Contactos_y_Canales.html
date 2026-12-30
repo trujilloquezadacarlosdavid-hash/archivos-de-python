@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contactos y Canales — Dónde comprar barato y dónde vender</title>
+<style>
+  :root{
+    --bg:#eef2f8; --card:#fff; --ink:#172338; --muted:#5b6b86;
+    --blue:#1b5e9b; --blue-d:#0d3a66; --blue-s:#e9f1fa;
+    --green:#1e8449; --green-d:#143a28; --green-s:#e7f4ec;
+    --amber:#b9770e; --amber-s:#fbf2df; --red:#c0392b; --red-s:#fbeae8;
+    --line:#dde4ef; --shadow:0 2px 10px rgba(20,40,80,.07),0 1px 3px rgba(20,40,80,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 70px}
+  header.hero{background:linear-gradient(135deg,#0d3a66,#1b5e9b);color:#fff;
+    border-radius:18px;padding:30px 28px;box-shadow:var(--shadow)}
+  header.hero h1{margin:0 0 6px;font-size:1.55rem;letter-spacing:-.3px}
+  header.hero p{margin:0;opacity:.93}
+  h2.sec{font-size:1.24rem;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+  h2.sec .n{background:var(--blue);color:#fff;width:30px;height:30px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+  .lead{color:var(--muted);margin:0 0 14px}
+  .big-good{background:var(--green-s);border:1px solid #bfe3cc;border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .big-good b{color:var(--green-d)}
+  .place{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .place h3{margin:0 0 4px;font-size:1.05rem;color:var(--blue-d);display:flex;align-items:center;gap:8px}
+  .place .meta{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .place p{margin:4px 0;font-size:.9rem}
+  .badge{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--blue-s);color:var(--blue-d)}
+  .weapon{background:linear-gradient(135deg,#143a28,#1e8449);color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:16px}
+  .weapon h3{margin:0 0 8px;font-size:1.15rem}
+  .weapon a{color:#cfeeda;font-weight:700}
+  .weapon p{margin:6px 0;opacity:.96;font-size:.92rem}
+  .script{background:#f7faf8;border:1px dashed var(--green);border-radius:12px;padding:14px 16px;margin:10px 0;position:relative}
+  .script .q{font-size:.74rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .script p{margin:7px 0;font-size:.93rem}
+  .script .say{background:#fff;border-left:3px solid var(--green);padding:8px 12px;border-radius:0 8px 8px 0;font-style:italic;color:#20402e}
+  ul.clean{list-style:none;padding:0;margin:8px 0}
+  ul.clean li{padding:7px 0 7px 26px;position:relative;font-size:.92rem;border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"▸";position:absolute;left:6px;color:var(--blue);font-weight:800}
+  .obj{display:grid;grid-template-columns:1fr 1.3fr;gap:0;font-size:.9rem;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+  .obj>div{padding:9px 12px;border-bottom:1px solid var(--line)}
+  .obj .h{background:#f3f7fc;font-weight:700;color:var(--blue-d);font-size:.76rem;text-transform:uppercase}
+  .obj .o{background:var(--red-s);color:#8a2820;font-weight:600}
+  .obj .a{color:#20402e}
+  .week{counter-reset:w;list-style:none;padding:0;margin:0}
+  .week li{position:relative;padding:14px 16px 14px 60px;border:1px solid var(--line);
+    border-radius:12px;margin-bottom:10px;background:#fff;font-size:.92rem}
+  .week li::before{counter-increment:w;content:"Sem " counter(w);position:absolute;left:12px;top:14px;
+    background:var(--blue);color:#fff;padding:4px 7px;border-radius:7px;font-weight:700;font-size:.72rem}
+  .week li b{color:var(--blue-d)}
+  .tip{background:var(--amber-s);border:1px solid #ecd9a8;border-radius:10px;padding:10px 14px;font-size:.85rem;color:#6b4e12;margin-top:10px}
+  .foot{font-size:.8rem;color:var(--muted);margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+  .foot a{color:var(--blue)}
+  b.g{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>🤝 Contactos y Canales: dónde comprar barato y dónde vender</h1>
+    <p>No conocés a nadie y nadie te conoce. Perfecto: así empieza todo el mundo. Esto es el mapa y el guion para abrir puertas desde cero.</p>
+  </header>
+
+  <div class="big-good" style="margin-top:16px">
+    <b>La buena noticia primero:</b> en Guatemala el <b>70% del comercio</b> pasa por tiendas,
+    abarroterías y comedores (el “canal detallista”). Tu mercado es <b>gigante</b> y está en cada
+    esquina. No te falta mercado — te falta <b>método</b>, y eso es justo lo que resolvemos aquí.
+  </div>
+
+  <!-- COMPRAR -->
+  <h2 class="sec"><span class="n">1</span> Dónde comprar barato (y a quién)</h2>
+
+  <div class="weapon">
+    <h3>🎯 Tu arma secreta: los precios oficiales ANTES de ir a comprar</h3>
+    <p>El Ministerio de Agricultura (MAGA) publica <b>gratis</b> el precio mayorista real de CADA
+      producto en CENMA y La Terminal, cada semana y cada día. Lo revisás desde tu teléfono antes de
+      salir. Así, aunque seas nuevo, <b>ningún bodeguero te puede ver la cara</b>: ya sabés cuánto vale.</p>
+    <p>➜ <a href="https://precios.maga.gob.gt" target="_blank">precios.maga.gob.gt</a>
+      (informe semanal y diario de precios al mayorista) &nbsp;·&nbsp;
+      <a href="https://livinginguatemala.com/es/precios-alimentos/cenma-precios-mayoreo-hoy/" target="_blank">CENMA precios mayoreo hoy</a></p>
+    <p style="opacity:.9;font-size:.86rem">Imprimí o guardá la lista del día. Es lo primero que vas a
+      hacer cada mañana de compra: comparás el precio que te pide el bodeguero contra el oficial.</p>
+  </div>
+
+  <div class="card">
+    <div class="place">
+      <h3>🏬 CENMA — Central de Mayoreo <span class="badge">El más grande</span></h3>
+      <div class="meta">Villa Nueva, al sur de la capital · abastecimiento mayorista principal · organizado en galpones/sectores</div>
+      <p>Es el gran mercado mayorista donde llega el producto de todo el país. Precio más bajo por
+        volumen. Andá <b>de madrugada</b> (3–6 am), que es cuando descarga el producto fresco y hay más
+        oferta para negociar. Recorré varios galpones antes de comprar: el mismo tomate cambia de precio
+        de un puesto a otro.</p>
+    </div>
+    <div class="place">
+      <h3>🏪 La Terminal — zona 4 <span class="badge">Más céntrico</span></h3>
+      <div class="meta">Zona 4, Ciudad de Guatemala · mayorista y detallista · más cerca que CENMA</div>
+      <p>El otro gran mercado mayorista, más central. Útil si te queda más cerca o para completar lo que
+        no conseguiste en CENMA. También tiene precios MAGA publicados, así que comparás igual.</p>
+    </div>
+    <div class="place">
+      <h3>🚜 Mercados de origen <span class="badge">Para cuando crezcas</span></h3>
+      <div class="meta">Zonas productoras: oriente, costa sur, norte, altiplano (según el producto)</div>
+      <p>Lo más barato es comprar donde se cosecha (saltándote intermediarios), pero implica viajar y
+        comprar volumen. <b>No es para arrancar</b> — es tu jugada del mes 3+ cuando ya movés cantidad y
+        querés subir el margen. El informe MAGA te dice de qué zona viene cada producto esa semana.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="lead" style="margin-bottom:8px"><b>Cómo elegir bodeguero y que te den buen precio siendo nuevo:</b></p>
+    <ul class="clean">
+      <li><b>Recorré y preguntá precio en 4–5 puestos</b> del mismo producto antes de comprar. Anotá.</li>
+      <li><b>Comprá siempre en el mismo</b> una vez que elegís: el bodeguero premia al cliente que vuelve. En 3–4 visitas ya te hace precio y te aparta lo bueno.</li>
+      <li><b>Pagá en efectivo y de contado</b> al inicio: te da poder para pedir rebaja.</li>
+      <li><b>Revisá la calidad tú mismo</b> (abrí la caja/saco). Producto picado = merma = pérdida tuya.</li>
+      <li><b>Preguntá qué día llega más fresco</b> cada producto. Comprar en día de cosecha = más barato y dura más.</li>
+    </ul>
+  </div>
+
+  <div class="script">
+    <div class="q">Guion — comprar por primera vez (bodeguero que no te conoce)</div>
+    <p class="say">“Buenos días. Estoy empezando una ruta de ventas a tiendas y voy a venir cada semana.
+      Ando viendo con quién hacerme cliente fijo. ¿A cómo me deja la caja de tomate / el quintal de papa
+      hoy? … Fíjese que vi que el precio de mayoreo anda en Q___, ¿me lo puede dejar en eso si le compro
+      [cantidad]?”</p>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:0">Decir que vas a <b>volver cada
+      semana</b> es lo que te abre el precio: el bodeguero no quiere una venta, quiere un cliente fijo.
+      Mencionar el precio MAGA muestra que sabés, sin pelear.</p>
+  </div>
+
+  <!-- VENDER -->
+  <h2 class="sec"><span class="n">2</span> Dónde vender y con quién hablar</h2>
+  <div class="card">
+    <p class="lead">Tus clientes son los <b>dueños de tienda, abarrotería, comedor y carnicería</b> de
+      una zona que elijas. No necesitás que te conozcan: necesitás pasar, ofrecer y volver. La venta se
+      gana con <b>constancia</b>, no con contactos.</p>
+    <ul class="clean">
+      <li><b>Puerta a puerta (el más efectivo):</b> elegí una zona cercana, entrá a cada tienda y ofrecé. Es gratis y es como se construye una ruta. Apuntá quién compró qué.</li>
+      <li><b>Facebook Marketplace + grupos “Compra y venta [tu colonia/zona]”:</b> buscá en Facebook el grupo de tu zona (casi toda colonia tiene uno). Publicá tu oferta con foto y precio. Facebook y WhatsApp son los canales #1 del comercio informal en Guatemala.</li>
+      <li><b>WhatsApp:</b> armá una lista de difusión con las tiendas que te van comprando y mandales el “menú” de la semana con precios. Te piden y les dejás en la ruta.</li>
+      <li><b>“Live de verduras”:</b> vender por transmisión en vivo (Facebook/WhatsApp) es tendencia en Guatemala. <b>Vos ya tenés tu app “Mi Tienda” para lives</b> — podés usarla para vender excedente directo al consumidor y bajar merma.</li>
+      <li><b>Comedores y carnicerías:</b> compran volumen fijo diario (cebolla, tomate, limón, papa). Una sola cuenta de estas vale por cinco tiendas.</li>
+    </ul>
+    <div class="tip">💡 <b>Dato clave:</b> apuntá a las tiendas, no (solo) a casa por casa. La tienda te
+      compra volumen y repite cada semana; eso es lo que hace que la ruta sea negocio y no rebusque.</div>
+  </div>
+
+  <div class="script">
+    <div class="q">Guion — venderle a una tienda que no te conoce (pitch de 30 segundos)</div>
+    <p class="say">“Buenas, don/doña ___. Soy ___, acabo de abrir una ruta de verdura y abarrote fresco
+      aquí en la zona. Paso [día] y [día] con producto fresco de CENMA a buen precio, y le dejo aquí sin
+      que cierre la tienda. Hoy traigo tomate, cebolla, papa, limón y huevo. ¿Le muestro cómo viene y le
+      dejo una pruebita para que compare precio y calidad?”</p>
+    <p style="font-size:.85rem;color:var(--muted);margin:0">La clave es <b>“sin que cierre la tienda”</b>
+      (le ahorrás el viaje al mercado) y <b>“una pruebita”</b> (riesgo cero para él). Dejá precio escrito
+      y volvé el día que dijiste, aunque la primera vez no te compre. La 2ª o 3ª pasada es la que convierte.</p>
+  </div>
+
+  <div class="card">
+    <p class="lead" style="margin-bottom:8px"><b>Cuando la tienda te dice que no — qué responder:</b></p>
+    <div class="obj">
+      <div class="h">Te dicen…</div><div class="h">Respondés…</div>
+      <div class="o">“Ya tengo proveedor.”</div><div class="a">“Perfecto, no le pido que lo deje. Déjeme traerle solo 2–3 cosas la próxima y compara precio. Si le sirvo, bien; si no, no pierde nada.”</div>
+      <div class="o">“No lo conozco.”</div><div class="a">“Por eso paso fijo los [días]: para que me vaya conociendo. Hoy le dejo mi número y el precio por escrito.”</div>
+      <div class="o">“Está caro.”</div><div class="a">“¿A cómo lo paga hoy? Si me dice, yo le igualo o le mejoro en lo que pueda la próxima semana.” (y anotá ese precio)</div>
+      <div class="o">“Ahorita no tengo pisto.”</div><div class="a">“No hay problema, le dejo poquito y paso el [día] a la cuenta.” (fiado chico y controlado, solo si ya lo ubicás)</div>
+    </div>
+  </div>
+
+  <div class="script">
+    <div class="q">Guion — publicación para grupos de Facebook de tu zona</div>
+    <p class="say">🥬🛻 *VERDURA Y ABARROTE FRESCO A DOMICILIO — [tu zona]* 🛻🥬<br>
+      Entrego en tienda y casa los [días]. Producto fresco de CENMA a buen precio.<br>
+      Hoy: tomate, cebolla, papa, limón, plátano y huevo. 📲 Pedidos al [número].<br>
+      Pedido mínimo Q___. ¡Tiendas y comedores, pregunten por precio de mayoreo!</p>
+    <p style="font-size:.85rem;color:var(--muted);margin:0">Subí foto real del producto en el pickup.
+      Publicá el mismo día cada semana. Pedí a los primeros clientes que te recomienden en el grupo:
+      una recomendación vale más que diez anuncios.</p>
+  </div>
+
+  <!-- DE CERO A RED -->
+  <h2 class="sec"><span class="n">3</span> De cero a tu red — plan de 3 semanas</h2>
+  <div class="card">
+    <ol class="week">
+      <li><b>Reconocimiento (sin gastar capital).</b> Un día a CENMA SOLO a anotar precios y ver
+        bodegueros (llevá la lista MAGA). Otro día, caminá tu zona y anotá TODAS las tiendas, comedores y
+        carnicerías: esos son tus clientes. Creá el grupo/lista de WhatsApp y buscá el grupo de Facebook de tu colonia.</li>
+      <li><b>Primeras puertas.</b> Primera compra chica de durables. Recorré tu lista de tiendas con el
+        pitch y “una pruebita”. No esperés venderle a todos: buscá 4–5 que digan que sí. Publicá en Facebook. Anotá precios y pedidos.</li>
+      <li><b>Consolidar la ruta.</b> Volvé a las mismas tiendas los mismos días (ya te esperan). Sumá
+        5–7 tiendas más y 1–2 comedores. Elegí a tu bodeguero fijo en CENMA. Para el fin de la semana 3
+        deberías tener <b>10–12 clientes fijos</b> y un proveedor que ya te hace precio.</li>
+    </ol>
+    <div class="tip">🔑 <b>La regla de oro de la red:</b> la relación se construye <b>volviendo</b>. El
+      bodeguero te hace precio cuando ve que volvés; la tienda te compra cuando ve que no fallás. Tu
+      ventaja sobre cualquiera no es a quién conocés — es que <b>vas a aparecer todas las semanas, puntual</b>.</div>
+  </div>
+
+  <div class="foot">
+    <b>Fuentes:</b>
+    <a href="https://precios.maga.gob.gt" target="_blank">MAGA — precios al mayorista (CENMA / La Terminal)</a> ·
+    <a href="https://livinginguatemala.com/es/precios-alimentos/cenma-precios-mayoreo-hoy/" target="_blank">CENMA precios mayoreo hoy</a> ·
+    <a href="https://lahora.gt/?p=145031" target="_blank">La Hora — el canal detallista (70% del comercio)</a> ·
+    <a href="https://www.revistaeyn.com/especiales/pyme-emprende/tips/guatemala-celebra-el-dia-del-tendero-NFEN970683" target="_blank">E&N — Día del Tendero (Guatemala)</a> ·
+    <a href="https://emisorasunidas.com/viral/2026/04/21/live-de-verduras-la-nueva-tendencia-en-mercados-guatemala/" target="_blank">Emisoras Unidas — live de verduras</a>
+    <br><span style="opacity:.7">Guía personal · lugares y canales reales; los contactos los construís vos siguiendo el método. · 30/12/2026</span>
+  </div>
+
+</div>
+</body>
+</html>

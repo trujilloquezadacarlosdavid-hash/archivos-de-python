@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Operativo — Reventa por Ruta con Pickup</title>
+<style>
+  :root{
+    --bg:#eef2f8; --card:#fff; --ink:#172338; --muted:#5b6b86;
+    --blue:#1b5e9b; --blue-d:#0d3a66; --blue-s:#e9f1fa;
+    --green:#1e8449; --green-s:#e7f4ec; --amber:#b9770e; --amber-s:#fbf2df;
+    --red:#c0392b; --red-s:#fbeae8; --line:#dde4ef;
+    --shadow:0 2px 10px rgba(20,40,80,.07), 0 1px 3px rgba(20,40,80,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 70px}
+  header.hero{background:linear-gradient(135deg,#143a28,#1e8449);color:#fff;
+    border-radius:18px;padding:30px 28px;box-shadow:var(--shadow)}
+  header.hero h1{margin:0 0 6px;font-size:1.6rem;letter-spacing:-.3px}
+  header.hero p{margin:0;opacity:.93}
+  .kickers{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .kicker{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+    padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:600}
+  h2.sec{font-size:1.26rem;margin:36px 0 14px;display:flex;align-items:center;gap:10px}
+  h2.sec .n{background:var(--green);color:#fff;width:30px;height:30px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .disc{background:var(--amber-s);border:1px solid #ecd9a8;border-radius:12px;
+    padding:12px 16px;margin-top:16px;font-size:.85rem;color:#6b4e12}
+
+  /* rotation concept */
+  .rot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+  .rot .node{background:var(--green-s);border:1px solid #bfe3cc;border-radius:12px;
+    padding:12px 16px;text-align:center;font-size:.85rem;min-width:120px}
+  .rot .node b{display:block;color:var(--green);font-size:1rem}
+  .rot .arr{font-size:1.4rem;color:var(--muted)}
+  .hl{background:var(--green-s);border-radius:8px;padding:2px 6px;font-weight:700;color:var(--green)}
+
+  /* product table */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  td.r,th.r{text-align:right}
+  thead th{background:#eef7f1;color:var(--green);font-size:.76rem;text-transform:uppercase;letter-spacing:.4px}
+  tbody tr:hover{background:#f8fbff}
+  .pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px}
+  .p-low{background:var(--green-s);color:var(--green)}
+  .p-mid{background:var(--amber-s);color:var(--amber)}
+  .p-hi{background:var(--red-s);color:var(--red)}
+
+  /* simulator */
+  .sim{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:720px){.sim{grid-template-columns:1fr}}
+  .field{margin-bottom:14px}
+  .field label{display:flex;justify-content:space-between;font-weight:600;font-size:.88rem;margin-bottom:5px}
+  .field label .val{color:var(--green);font-weight:800}
+  input[type=range]{width:100%;accent-color:var(--green)}
+  .out{background:var(--green-s);border-radius:12px;padding:18px;text-align:center}
+  .out .net{font-size:2.3rem;font-weight:800;color:var(--green);line-height:1.05}
+  .out .net small{font-size:.95rem;color:var(--muted);font-weight:600}
+  .out .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .out .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px}
+  .out .box .lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .out .box .num{font-size:1.02rem;font-weight:800}
+  .flag{font-size:.82rem;border-radius:9px;padding:9px 12px;margin-top:12px}
+  .flag.ok{background:#fff;border:1px solid #bfe3cc;color:#145c33}
+  .flag.warn{background:var(--red-s);border:1px solid #eac4bf;color:#8a2820}
+  .brk{font-size:.8rem;color:var(--muted);margin-top:10px;text-align:left;line-height:1.7}
+  .brk span{float:right;font-weight:700;color:var(--ink)}
+
+  /* week calendar */
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  @media(max-width:720px){.week{grid-template-columns:repeat(2,1fr)}}
+  .day{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.78rem;min-height:92px}
+  .day h4{margin:0 0 6px;font-size:.8rem;color:var(--blue-d)}
+  .day.buy{background:var(--amber-s);border-color:#ecd9a8}
+  .day.rest{background:#f3f5fa;color:var(--muted)}
+  .day .t{display:block;margin-bottom:3px}
+
+  .scn{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.scn{grid-template-columns:1fr}}
+  .scn .c{border:1px solid var(--line);border-radius:12px;padding:16px}
+  .scn .c.a{background:#f7fafe}.scn .c.b{background:var(--green-s);border-color:#bfe3cc}
+  .scn .c h4{margin:0 0 4px}.scn .c .big{font-size:1.5rem;font-weight:800;color:var(--green)}
+  .scn .c .lab{font-size:.8rem;color:var(--muted)}
+
+  ol.steps,ul.rules{padding-left:0;list-style:none;margin:0}
+  ol.steps{counter-reset:s}
+  ol.steps li{position:relative;padding:12px 14px 12px 50px;border:1px solid var(--line);
+    border-radius:11px;margin-bottom:9px;background:#fff;font-size:.92rem}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:12px;
+    background:var(--green);color:#fff;width:26px;height:26px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;font-weight:700}
+  ul.rules li{padding:9px 12px 9px 34px;position:relative;border-bottom:1px solid var(--line);font-size:.9rem}
+  ul.rules li::before{content:"✓";position:absolute;left:12px;color:var(--green);font-weight:800}
+  ul.rules li:last-child{border-bottom:none}
+  .risk{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:620px){.risk{grid-template-columns:1fr}}
+  .risk .r{border:1px solid var(--line);border-radius:11px;padding:13px;font-size:.86rem}
+  .risk .r b{color:var(--red)}.risk .r .fix{color:var(--green);font-weight:700}
+  b.g{color:var(--green)}
+  .foot{font-size:.8rem;color:var(--muted);margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>🥬🛻 Plan Operativo: Reventa por Ruta</h1>
+    <p>Comprar barato en Cenma, vender con margen por ruta fija. Cómo hacer que Q20,000 den vueltas y paguen la cuota.</p>
+    <div class="kickers">
+      <span class="kicker">Capital Q20,000 que rota</span>
+      <span class="kicker">Meta: cubrir cuota ~Q3,563</span>
+      <span class="kicker">Operador entre semana</span>
+    </div>
+  </header>
+
+  <!-- 1. CONCEPTO -->
+  <h2 class="sec"><span class="n">1</span> La idea en una imagen: el capital no se gasta, rota</h2>
+  <div class="card">
+    <p class="lead">El error es pensar “tengo Q20,000 y los voy gastando”. No. En reventa el capital
+      <span class="hl">da vueltas</span>: comprás, vendés, recuperás más de lo que pusiste, y vuelves a comprar. Cada vuelta deja ganancia.</p>
+    <div class="rot">
+      <div class="node"><b>Q10,000</b>comprás en Cenma</div>
+      <div class="arr">→</div>
+      <div class="node"><b>Q12,375</b>vendés en ruta (+25% −merma)</div>
+      <div class="arr">→</div>
+      <div class="node"><b>+Q1,875</b>ganancia por vuelta</div>
+      <div class="arr">↻</div>
+      <div class="node" style="background:var(--blue-s);border-color:#cfe0f3"><b>Recomprás</b>y repetís</div>
+    </div>
+    <p class="lead" style="margin:14px 0 0">Si das <b>2 vueltas por semana</b> (≈8–9 al mes), ese mismo
+      capital de Q10,000 mueve ~Q86,000 de mercadería al mes. Ahí está el secreto: <b>no es cuánto
+      tenés, es cuántas vueltas das.</b> Por eso conviene empezar con Q10,000 desplegados y guardar
+      Q10,000 de colchón (combustible, imprevistos, un mal día).</p>
+  </div>
+
+  <!-- 2. QUE VENDER -->
+  <h2 class="sec"><span class="n">2</span> Qué vender (clave: durables primero, baja merma)</h2>
+  <div class="card">
+    <p class="lead">La merma (lo que se pudre o no vendés) es lo que mata el margen. Empezá con
+      producto <b>que aguanta</b> y rota rápido. Dejá la hoja verde delicada para cuando ya domines la ruta.</p>
+    <table>
+      <thead><tr><th>Producto</th><th>Rotación</th><th>Margen típico</th><th>Merma</th></tr></thead>
+      <tbody>
+        <tr><td>Huevo (cartón)</td><td>Altísima</td><td>15–22%</td><td><span class="pill p-low">Baja</span></td></tr>
+        <tr><td>Papa</td><td>Alta</td><td>20–30%</td><td><span class="pill p-low">Baja</span></td></tr>
+        <tr><td>Cebolla</td><td>Alta</td><td>20–30%</td><td><span class="pill p-low">Baja</span></td></tr>
+        <tr><td>Limón</td><td>Alta</td><td>25–40%</td><td><span class="pill p-low">Baja</span></td></tr>
+        <tr><td>Plátano / banano</td><td>Alta</td><td>25–35%</td><td><span class="pill p-mid">Media</span></td></tr>
+        <tr><td>Güisquil / zanahoria</td><td>Media</td><td>20–30%</td><td><span class="pill p-mid">Media</span></td></tr>
+        <tr><td>Tomate / chile pimiento</td><td>Alta</td><td>30–45%</td><td><span class="pill p-hi">Alta</span></td></tr>
+        <tr><td>Hoja verde (lechuga, cilantro)</td><td>Alta</td><td>35–50%</td><td><span class="pill p-hi">Alta</span></td></tr>
+      </tbody>
+    </table>
+    <p class="brk" style="color:var(--muted);text-align:left;margin-top:12px">
+      <b>Mezcla sugerida de arranque (80/20):</b> 80% durables (huevo, papa, cebolla, limón, plátano)
+      para asegurar el piso de ventas con poca merma + 20% de un producto de margen alto
+      (tomate o chile) que manejes en cantidad chica mientras aprendés a calcular cuánto se vende.</p>
+    <div class="disc"><b>A validar en Cenma:</b> precios de compra reales por quintal/caja/cartón y el
+      precio al que las tiendas de tu zona ya pagan. El margen sale de esa diferencia, no de la tabla.</div>
+  </div>
+
+  <!-- 3. SIMULADOR -->
+  <h2 class="sec"><span class="n">3</span> Simulador: ¿cuánto deja al mes?</h2>
+  <div class="card">
+    <p class="lead">Mové las barras con tus números reales. Abajo ves la utilidad neta del mes y si
+      cubre la cuota del préstamo.</p>
+    <div class="sim">
+      <div>
+        <div class="field"><label>Capital por compra (lo que ponés cada vuelta) <span class="val" id="vCap">Q10,000</span></label>
+          <input type="range" id="cap" min="4000" max="18000" step="500" value="10000"></div>
+        <div class="field"><label>Vueltas por semana <span class="val" id="vVue">2</span></label>
+          <input type="range" id="vue" min="1" max="4" step="0.5" value="2"></div>
+        <div class="field"><label>Margen sobre costo <span class="val" id="vMar">25%</span></label>
+          <input type="range" id="mar" min="12" max="45" step="1" value="25"></div>
+        <div class="field"><label>Merma (producto perdido) <span class="val" id="vMer">5%</span></label>
+          <input type="range" id="mer" min="2" max="15" step="1" value="5"></div>
+        <div class="field"><label>Sueldo operador / mes <span class="val" id="vOp">Q3,000</span></label>
+          <input type="range" id="op" min="0" max="6000" step="250" value="3000"></div>
+        <div class="field"><label>Combustible + varios / mes <span class="val" id="vCos">Q4,800</span></label>
+          <input type="range" id="cos" min="2000" max="9000" step="200" value="4800"></div>
+      </div>
+      <div class="out">
+        <div class="net" id="net">Q4,874<small> / mes libres</small></div>
+        <div class="grid2">
+          <div class="box"><div class="lbl">Ventas/mes</div><div class="num" id="ventas">Q102,834</div></div>
+          <div class="box"><div class="lbl">Utilidad bruta</div><div class="num" id="bruta">Q16,237</div></div>
+          <div class="box"><div class="lbl">Neto operativo</div><div class="num" id="oper">Q8,437</div></div>
+          <div class="box"><div class="lbl">− Cuota préstamo</div><div class="num" style="color:var(--red)">Q3,563</div></div>
+        </div>
+        <div class="flag ok" id="flag">✅ Cubre la cuota y te deja ganancia.</div>
+        <div class="brk">
+          Mercadería movida/mes <span id="mov">Q86,600</span><br>
+          − Costo mercadería <span id="cmov">Q86,600</span><br>
+          − Merma <span id="merm">Q4,330</span><br>
+          − Operador + combustible/varios <span id="fijo">Q7,800</span>
+        </div>
+      </div>
+    </div>
+    <div class="disc">La cuota está fija en <b>Q3,563</b> (préstamo Q70,000 al 20% a 24 meses). Si tu
+      cuota real es otra, cambiala mentalmente: lo que importa es que el <b>neto operativo</b> le gane con holgura.</div>
+  </div>
+
+  <!-- 4. ESCENARIOS -->
+  <h2 class="sec"><span class="n">4</span> Dos escenarios realistas</h2>
+  <div class="card">
+    <div class="scn">
+      <div class="c a">
+        <h4>🐢 Arranque (mes 1–2)</h4>
+        <div class="big" style="color:var(--amber)">~Q2,200 <span style="font-size:.9rem">libres/mes</span></div>
+        <div class="lab">Q8,000/vuelta · 2 vueltas/sem · margen 22% · merma 6%. Estás aprendiendo
+          precios, clientes y cuánto se vende. Cubre la cuota, poco más. <b>Eso ya es ganar.</b></div>
+      </div>
+      <div class="c b">
+        <h4>🚀 Consolidado (mes 3+)</h4>
+        <div class="big">~Q8,000–10,000 <span style="font-size:.9rem">libres/mes</span></div>
+        <div class="lab">Q12,000/vuelta · 2.5 vueltas/sem · margen 26% · merma 5%. Ya tenés ruta fija,
+          clientes que te esperan y sabés qué cargar. El pickup y el capital trabajan a tope.</div>
+      </div>
+    </div>
+    <p class="brk" style="color:var(--muted);text-align:left;margin-top:14px">No arrancás en “consolidado”.
+      Las primeras semanas vas a equivocarte con cantidades (vas a tener merma de más). Es normal y es
+      barato aprenderlo con poco capital. Subí el despliegue solo cuando la ruta ya responde.</p>
+  </div>
+
+  <!-- 5. LA RUTA -->
+  <h2 class="sec"><span class="n">5</span> Cómo armar la ruta</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Elegí una zona que conozcas</b> y que esté cerca (menos combustible). Caminala y anotá
+        cada tienda, abarrotería y comedor: son tus clientes.</li>
+      <li><b>Ofrecé a las tiendas, no solo casa por casa.</b> La tienda te compra volumen y repite; la
+        venta casa por casa deja más margen pero es más lenta. Empezá con tiendas para asegurar salida.</li>
+      <li><b>Mismos días, misma hora.</b> Si pasás los martes a las 9am, la tienda te aparta el pedido y
+        no le compra a otro. La <b>constancia</b> es lo que construye la ruta.</li>
+      <li><b>Arrancá chico:</b> 8–12 tiendas fijas. Mejor pocas bien atendidas que muchas mal. Crecés
+        agregando tiendas, no cargando de más.</li>
+      <li><b>Llevá precio escrito</b> y una balanza. Precio claro = confianza = recompra.</li>
+    </ol>
+  </div>
+
+  <!-- 6. RUTINA SEMANAL -->
+  <h2 class="sec"><span class="n">6</span> Rutina semanal (modelo con operador)</h2>
+  <div class="card">
+    <p class="lead">Vos trabajás de día, así que el operador/familiar corre la ruta entre semana y vos
+      controlás la caja y hacés el fin de semana. El pickup no se queda parado.</p>
+    <div class="week">
+      <div class="day buy"><h4>Lun</h4><span class="t">🌅 Compra Cenma (madrugada)</span><span class="t">🚚 Ruta A</span></div>
+      <div class="day"><h4>Mar</h4><span class="t">🚚 Ruta B</span></div>
+      <div class="day"><h4>Mié</h4><span class="t">🚚 Ruta C + cobros</span></div>
+      <div class="day buy"><h4>Jue</h4><span class="t">🌅 Compra Cenma</span><span class="t">🚚 Ruta A</span></div>
+      <div class="day"><h4>Vie</h4><span class="t">🚚 Ruta B + cobros</span></div>
+      <div class="day" style="background:var(--blue-s);border-color:#cfe0f3"><h4>Sáb</h4><span class="t">💪 Vos: ruta fuerte o flete</span></div>
+      <div class="day rest"><h4>Dom</h4><span class="t">🔧 Mantenimiento / caja / descanso</span></div>
+    </div>
+    <p class="brk" style="color:var(--muted);text-align:left;margin-top:12px"><b>Domingo = día de números.</b>
+      Contás la caja de la semana, revisás qué se vendió más y qué se mermó, y ajustás la compra del lunes.
+      15 minutos que valen oro.</p>
+  </div>
+
+  <!-- 7. REGLAS DE ORO -->
+  <h2 class="sec"><span class="n">7</span> Reglas de oro (lo que hace la diferencia)</h2>
+  <div class="card">
+    <ul class="rules">
+      <li><b class="g">Caja del negocio aparte de tu sueldo.</b> La cuota sale del negocio, no de tu bolsillo. Cuenta separada.</li>
+      <li><b class="g">La cuota es sagrada:</b> apartala apenas entra la plata de la semana, antes de recomprar.</li>
+      <li><b class="g">Fiar solo a tiendas conocidas y poco.</b> El fiado descontrolado se come el capital. Anotá todo.</li>
+      <li><b class="g">Reinvertí la ganancia al principio.</b> Los primeros 2–3 meses, la utilidad vuelve al capital para crecer la ruta.</li>
+      <li><b class="g">Colchón de 2 cuotas (~Q7,000).</b> Es lo que te salva en un mal mes y evita atrasarte con el banco.</li>
+      <li><b class="g">Medí la merma cada semana.</b> Si un producto se merma seguido, comprá menos. Los números mandan, no la corazonada.</li>
+      <li><b class="g">Al operador: sueldo + pequeño % por venta.</b> Así le conviene vender más y cuidar la merma.</li>
+    </ul>
+  </div>
+
+  <!-- 8. RIESGOS -->
+  <h2 class="sec"><span class="n">8</span> Riesgos y cómo cubrirlos</h2>
+  <div class="card">
+    <div class="risk">
+      <div class="r"><b>Merma alta al inicio</b> — comprás de más y se pudre.<br><span class="fix">→ Fix:</span> empezá con durables y cantidades chicas; subí según lo que realmente se vende.</div>
+      <div class="r"><b>Fiado que no te pagan</b> — descapitaliza.<br><span class="fix">→ Fix:</span> fiá poco, solo a conocidos, con libreta; corta a quien no paga.</div>
+      <div class="r"><b>Operador poco confiable</b> — toca tu caja.<br><span class="fix">→ Fix:</span> familiar de confianza, caja cuadrada a diario, % por venta para alinearlo.</div>
+      <div class="r"><b>Pickup se descompone</b> — se para el ingreso.<br><span class="fix">→ Fix:</span> compra confiable + reserva mensual de mantenimiento + colchón de 2 cuotas.</div>
+      <div class="r"><b>Competencia / otro repartidor</b> — te quita tiendas.<br><span class="fix">→ Fix:</span> constancia, precio justo y trato; la tienda se queda con el confiable.</div>
+      <div class="r"><b>Mes flojo (lluvia, feriado)</b> — bajan ventas.<br><span class="fix">→ Fix:</span> el colchón cubre la cuota; no es emergencia si lo tenés.</div>
+    </div>
+  </div>
+
+  <!-- 9. ARRANQUE -->
+  <h2 class="sec"><span class="n">9</span> Las primeras 2 semanas, paso a paso</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Semana 0 — Investigá antes de comprar:</b> andá a Cenma un día solo a ANOTAR precios. Caminá tu zona y anotá tiendas. No compres todavía.</li>
+      <li><b>Definí el operador</b> y acordá sueldo + % y horario. Sin esto no arranques.</li>
+      <li><b>Primera compra chica (Q6,000–8,000):</b> solo durables (huevo, papa, cebolla, limón, plátano). Nada arriesgado.</li>
+      <li><b>Ofrecé a 8–10 tiendas</b> con precio escrito. Apuntá quién compra qué y cuánto.</li>
+      <li><b>Al 3er día, cuadrá la caja:</b> ¿qué se vendió?, ¿qué se mermó?, ¿margen real? Ajustá la segunda compra con esos datos.</li>
+      <li><b>Repetí 2 semanas</b> antes de subir capital. Cuando la ruta responda y la merma baje, subí a Q10,000–12,000/vuelta.</li>
+    </ol>
+    <p class="brk" style="color:var(--ink);text-align:left;margin-top:14px;font-size:.92rem">
+      <b>En una frase:</b> empezá chico y con durables, hacé rotar rápido, apartá la cuota apenas entra
+      la plata, medí la merma cada semana y reinvertí. Así los Q20,000 crecen y el pickup paga su préstamo.</p>
+  </div>
+
+  <div class="foot">
+    Plan operativo personal · estimaciones para ordenar la decisión, no promesas. Validá precios de
+    Cenma, combustible y lo que pagan las tiendas de tu zona antes de comprometer capital. · 30/12/2026
+  </div>
+
+</div>
+
+<script>
+  function fmt(n){return 'Q'+Math.round(n).toLocaleString('es-GT');}
+  var CUOTA=3563;
+  function calc(){
+    var cap=+cap_.value, vue=+vue_.value, mar=+mar_.value, mer=+mer_.value,
+        op=+op_.value, cos=+cos_.value;
+    vCap.textContent=fmt(cap); vVue.textContent=vue; vMar.textContent=mar+'%';
+    vMer.textContent=mer+'%'; vOp.textContent=fmt(op); vCos.textContent=fmt(cos);
+    var ciclosMes=vue*4.33;
+    var costoMes=cap*ciclosMes;
+    var vendible=costoMes*(1-mer/100);
+    var ventas=vendible*(1+mar/100);
+    var bruta=ventas-costoMes;              // utilidad bruta (ya descuenta merma porque pagaste todo el costo)
+    var mermaQ=costoMes*(mer/100)*0;        // merma ya está dentro de bruta; la mostramos aparte abajo
+    var fijos=op+cos;
+    var oper=bruta-fijos;
+    var neto=oper-CUOTA;
+    net.innerHTML=fmt(neto)+'<small> / mes libres</small>';
+    ventas_el.textContent=fmt(ventas);
+    bruta_el.textContent=fmt(bruta);
+    oper_el.textContent=fmt(oper);
+    mov.textContent=fmt(costoMes);
+    cmov.textContent=fmt(costoMes);
+    merm.textContent=fmt(costoMes*(mer/100));
+    fijo.textContent=fmt(fijos);
+    var f=flag;
+    if(neto>=1500){f.className='flag ok';f.innerHTML='✅ Cubre la cuota y te deja '+fmt(neto)+' limpios.';}
+    else if(neto>=0){f.className='flag ok';f.innerHTML='🟡 Cubre la cuota pero deja poco margen. Subí vueltas o margen.';}
+    else{f.className='flag warn';f.innerHTML='⚠️ No alcanza para la cuota ('+fmt(-neto)+' corto). Ajustá capital, vueltas o margen.';}
+  }
+  var cap_=document.getElementById('cap'),vue_=document.getElementById('vue'),
+      mar_=document.getElementById('mar'),mer_=document.getElementById('mer'),
+      op_=document.getElementById('op'),cos_=document.getElementById('cos'),
+      vCap=document.getElementById('vCap'),vVue=document.getElementById('vVue'),
+      vMar=document.getElementById('vMar'),vMer=document.getElementById('vMer'),
+      vOp=document.getElementById('vOp'),vCos=document.getElementById('vCos'),
+      net=document.getElementById('net'),ventas_el=document.getElementById('ventas'),
+      bruta_el=document.getElementById('bruta'),oper_el=document.getElementById('oper'),
+      mov=document.getElementById('mov'),cmov=document.getElementById('cmov'),
+      merm=document.getElementById('merm'),fijo=document.getElementById('fijo'),
+      flag=document.getElementById('flag');
+  [cap_,vue_,mar_,mer_,op_,cos_].forEach(function(e){e.addEventListener('input',calc);});
+  calc();
+</script>
+</body>
+</html>

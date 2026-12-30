@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Financiero — Préstamo, Pickup y Negocio</title>
+<style>
+  :root{
+    --bg:#eef2f8; --card:#ffffff; --ink:#172338; --muted:#5b6b86;
+    --blue:#1b5e9b; --blue-d:#0d3a66; --green:#1e8449; --green-s:#e7f4ec;
+    --amber:#b9770e; --amber-s:#fbf2df; --red:#c0392b; --red-s:#fbeae8;
+    --line:#dde4ef; --blue-s:#e9f1fa;
+    --shadow:0 2px 10px rgba(20,40,80,.07), 0 1px 3px rgba(20,40,80,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 70px}
+  header.hero{background:linear-gradient(135deg,var(--blue-d),var(--blue));
+    color:#fff;border-radius:18px;padding:30px 28px;box-shadow:var(--shadow)}
+  header.hero h1{margin:0 0 6px;font-size:1.7rem;letter-spacing:-.3px}
+  header.hero p{margin:0;opacity:.92;font-size:1rem}
+  .kickers{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .kicker{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+    padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:600}
+  .disc{background:var(--amber-s);border:1px solid #ecd9a8;border-radius:12px;
+    padding:12px 16px;margin:16px 0 0;font-size:.86rem;color:#6b4e12}
+  h2.sec{font-size:1.28rem;margin:38px 0 14px;display:flex;align-items:center;gap:10px}
+  h2.sec .n{background:var(--blue);color:#fff;width:30px;height:30px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:700;flex:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+  .lead{color:var(--muted);font-size:.96rem;margin:0 0 16px}
+
+  /* money map */
+  .flow{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+  .flow .src{flex:1 1 180px}
+  .bignum{font-size:2rem;font-weight:800;color:var(--blue-d);line-height:1}
+  .bignum small{font-size:.9rem;font-weight:600;color:var(--muted);display:block;margin-top:4px}
+  .bar{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:14px 0 8px;border:1px solid var(--line)}
+  .bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.82rem;text-align:center}
+  .seg-debt{background:#c0392b}.seg-truck{background:#b9770e}.seg-cap{background:#1e8449}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+  .legend b{color:var(--ink)}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+  /* calculator */
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:720px){.calc{grid-template-columns:1fr}}
+  .field{margin-bottom:16px}
+  .field label{display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;margin-bottom:6px}
+  .field label .val{color:var(--blue-d);font-weight:800}
+  input[type=range]{width:100%;accent-color:var(--blue)}
+  .toggle{display:flex;gap:8px;margin:4px 0 2px}
+  .toggle button{flex:1;padding:9px;border:1px solid var(--line);background:#f6f9fd;
+    border-radius:9px;font-weight:600;cursor:pointer;font-size:.86rem;color:var(--muted)}
+  .toggle button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .out{background:var(--blue-s);border-radius:12px;padding:18px;text-align:center}
+  .out .cuota{font-size:2.5rem;font-weight:800;color:var(--blue-d);line-height:1.05}
+  .out .cuota small{font-size:1rem;color:var(--muted);font-weight:600}
+  .out .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .out .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .out .box .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .out .box .num{font-size:1.1rem;font-weight:800;color:var(--ink)}
+  .note{font-size:.8rem;color:var(--muted);margin-top:12px}
+  .flag{font-size:.82rem;border-radius:9px;padding:9px 12px;margin-top:10px;display:none}
+  .flag.show{display:block}
+  .flag.warn{background:var(--red-s);color:#8a2820;border:1px solid #eac4bf}
+  .flag.ok{background:var(--green-s);color:#145c33;border:1px solid #bfe3cc}
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:#f3f7fc;color:var(--blue-d);font-size:.78rem;text-transform:uppercase;letter-spacing:.4px}
+  tbody tr:hover{background:#f8fbff}
+  .hi{background:var(--blue-s)!important;font-weight:700}
+
+  /* break-even */
+  .be{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+  @media(max-width:620px){.be{grid-template-columns:1fr}}
+  .be .step{background:#f7fafe;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .be .step .big{font-size:1.7rem;font-weight:800;color:var(--blue-d)}
+  .be .step .lab{font-size:.82rem;color:var(--muted)}
+  .be .plus{align-self:center;font-size:1.5rem;color:var(--muted);font-weight:700}
+
+  /* options */
+  .opt{border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;margin-bottom:14px}
+  .opt .head{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+  .opt .head h3{margin:0;font-size:1.08rem}
+  .opt .head .tag{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px}
+  .tag-low{background:var(--green-s);color:var(--green)}
+  .tag-mid{background:var(--amber-s);color:var(--amber)}
+  .tag-hi{background:var(--red-s);color:var(--red)}
+  .opt .body{padding:0 18px 18px}
+  .opt .metrics{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 12px}
+  .opt .metrics div{font-size:.86rem}
+  .opt .metrics b{display:block;font-size:1.05rem;color:var(--blue-d)}
+  .opt .pc{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.88rem}
+  @media(max-width:560px){.opt .pc{grid-template-columns:1fr}}
+  .opt .pc ul{margin:4px 0;padding-left:18px}
+  .opt .pc .pro b{color:var(--green)}.opt .pc .con b{color:var(--red)}
+  .rank{background:var(--blue);color:#fff;width:26px;height:26px;border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex:none}
+
+  .keyq{background:linear-gradient(135deg,#143a28,#1e8449);color:#fff;border-radius:14px;padding:22px 24px}
+  .keyq h3{margin:0 0 8px;font-size:1.2rem}
+  .keyq p{margin:0 0 14px;opacity:.95;font-size:.95rem}
+  .keyq .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:620px){.keyq .opts{grid-template-columns:1fr}}
+  .keyq .opts div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    border-radius:10px;padding:12px;font-size:.85rem}
+  .keyq .opts b{display:block;margin-bottom:3px}
+
+  ol.plan{counter-reset:s;list-style:none;padding:0;margin:0}
+  ol.plan li{position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);
+    border-radius:12px;margin-bottom:10px;background:#fff}
+  ol.plan li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;
+    background:var(--blue);color:#fff;width:28px;height:28px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;font-weight:700}
+  ol.plan li b{color:var(--blue-d)}
+  .foot{font-size:.8rem;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+  .foot a{color:var(--blue)}
+  .edit{font-size:.78rem;color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>🛻 Plan Financiero: Préstamo + Pickup + Negocio</h1>
+    <p>Cómo convertir un préstamo de Q70,000 en un negocio que pague su propia deuda.</p>
+    <div class="kickers">
+      <span class="kicker">Préstamo Q70,000 · 20% anual</span>
+      <span class="kicker">Deuda actual Q20,000</span>
+      <span class="kicker">Pickup ≤ Q30,000</span>
+      <span class="kicker">Capital libre Q20,000</span>
+    </div>
+  </header>
+
+  <div class="disc">
+    <b>Importante:</b> No soy asesor financiero licenciado. Esto es un análisis y una herramienta
+    para que tomes tu propia decisión con números claros. <b>Antes de firmar, pide por escrito</b> la
+    cuota mensual exacta, el tipo de tasa (sobre saldos o fija/“plana”) y el costo total del crédito.
+    Las cifras de ingresos de negocio son <b>estimaciones ilustrativas</b> que debes validar con
+    precios reales (combustible, Cenma, tarifas de flete) en tu zona.
+  </div>
+
+  <!-- 1. MAPA DEL DINERO -->
+  <h2 class="sec"><span class="n">1</span> El mapa del dinero</h2>
+  <div class="card">
+    <p class="lead">Así se reparten los Q70,000 del préstamo. Lo clave: solo <b>Q20,000 quedan
+      para hacer trabajar</b> — ese es tu capital de arranque real.</p>
+    <div class="flow">
+      <div class="src">
+        <div class="bignum">Q70,000<small>Préstamo que recibes</small></div>
+      </div>
+    </div>
+    <div class="bar">
+      <span class="seg-debt" style="width:28.57%">Deuda<br>Q20,000</span>
+      <span class="seg-truck" style="width:42.86%">Pickup<br>Q30,000</span>
+      <span class="seg-cap" style="width:28.57%">Capital<br>Q20,000</span>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:#c0392b"></span><b>Q20,000</b> paga tu deuda actual (dejas de pagar intereses viejos)</span>
+      <span><span class="dot" style="background:#b9770e"></span><b>Q30,000</b> compra el pickup (tu herramienta de trabajo)</span>
+      <span><span class="dot" style="background:#1e8449"></span><b>Q20,000</b> capital de trabajo para el negocio</span>
+    </div>
+    <p class="note">⚠️ Decisión #1: ¿la deuda de Q20,000 cobra más del 20% anual? Si sí (tarjeta,
+      fiado, agiotista), pagarla de una vez es la mejor “inversión” que hay — te ahorras un interés
+      más caro que el del préstamo nuevo. Si cobra menos del 20%, quizá convenga no pagarla toda y
+      dejar más capital para el negocio.</p>
+  </div>
+
+  <!-- 2. CALCULADORA -->
+  <h2 class="sec"><span class="n">2</span> Cuánto te cuesta de verdad el préstamo</h2>
+  <div class="card">
+    <p class="lead">Mové las barras según lo que te ofrezcan. El <b>plazo</b> y el <b>tipo de tasa</b>
+      cambian todo. Esta es la cuota que tu negocio tiene que cubrir cada mes, pase lo que pase.</p>
+    <div class="calc">
+      <div class="inputs">
+        <div class="field">
+          <label>Monto del préstamo <span class="val" id="vMonto">Q70,000</span></label>
+          <input type="range" id="monto" min="30000" max="100000" step="1000" value="70000">
+        </div>
+        <div class="field">
+          <label>Tasa de interés anual <span class="val" id="vTasa">20%</span></label>
+          <input type="range" id="tasa" min="8" max="45" step="0.5" value="20">
+        </div>
+        <div class="field">
+          <label>Plazo <span class="val" id="vPlazo">24 meses</span></label>
+          <input type="range" id="plazo" min="6" max="60" step="1" value="24">
+        </div>
+        <div class="field">
+          <label>Tipo de tasa</label>
+          <div class="toggle">
+            <button id="bAmort" class="on" onclick="setTipo('amort')">Sobre saldos (nivelada)</button>
+            <button id="bFlat" onclick="setTipo('flat')">Fija / “plana”</button>
+          </div>
+          <p class="note" id="tipoNote">Lo normal en bancos. Los intereses bajan conforme pagas.</p>
+        </div>
+      </div>
+      <div class="out">
+        <div class="cuota" id="cuota">Q3,563<small> / mes</small></div>
+        <div class="grid2">
+          <div class="box"><div class="lbl">Total a pagar</div><div class="num" id="total">Q85,502</div></div>
+          <div class="box"><div class="lbl">Intereses</div><div class="num" id="int">Q15,502</div></div>
+          <div class="box"><div class="lbl">Costo efectivo aprox.</div><div class="num" id="apr">20% EA</div></div>
+          <div class="box"><div class="lbl">Pagos totales</div><div class="num" id="npagos">24</div></div>
+        </div>
+        <div class="flag ok show" id="flag">El negocio debe generar al menos esta cuota + combustible + un margen.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="lead">Comparación rápida por plazo (préstamo Q70,000 al 20% anual, sobre saldos):</p>
+    <table>
+      <thead><tr><th>Plazo</th><th>Cuota mensual</th><th>Total a pagar</th><th>Intereses</th><th>¿Carga?</th></tr></thead>
+      <tbody>
+        <tr><td>12 meses</td><td>Q6,484</td><td>Q77,808</td><td>Q7,808</td><td>Cuota alta</td></tr>
+        <tr><td>18 meses</td><td>Q4,533</td><td>Q81,594</td><td>Q11,594</td><td>Equilibrada</td></tr>
+        <tr class="hi"><td>24 meses</td><td>Q3,563</td><td>Q85,502</td><td>Q15,502</td><td>Recomendada</td></tr>
+        <tr><td>36 meses</td><td>Q2,601</td><td>Q93,650</td><td>Q23,650</td><td>Cuota baja, más interés</td></tr>
+        <tr><td>48 meses</td><td>Q2,130</td><td>Q102,247</td><td>Q32,247</td><td>Interés caro</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Regla simple: <b>plazo corto = menos intereses pero cuota que ahoga</b>;
+      plazo largo = cuota cómoda pero pagas mucho más. El punto dulce suele estar en
+      <b>24 meses</b>: cuota que el negocio puede cubrir sin regalar Q20,000+ en intereses.</p>
+  </div>
+
+  <!-- 3. PUNTO DE EQUILIBRIO -->
+  <h2 class="sec"><span class="n">3</span> El punto de equilibrio</h2>
+  <div class="card">
+    <p class="lead">Para que el negocio “se pague solo”, cada mes tiene que cubrir esto
+      (ejemplo con cuota de 24 meses):</p>
+    <div class="be">
+      <div class="step"><div class="big" id="beCuota">Q3,563</div><div class="lab">Cuota del préstamo</div></div>
+      <div class="plus">+</div>
+      <div class="step"><div class="big">Q2,000</div><div class="lab">Combustible + mantenimiento + imprevistos</div></div>
+    </div>
+    <div class="be" style="grid-template-columns:1fr;margin-top:14px">
+      <div class="step" style="background:var(--green-s);border-color:#bfe3cc">
+        <div class="big" style="color:var(--green)" id="beTotal">Q5,563 / mes</div>
+        <div class="lab"><b>Meta mínima de ingreso neto del negocio</b> solo para no perder.
+          Si querés que además te deje ganancia, apuntá a <b>Q7,500–8,000/mes</b>.</div>
+      </div>
+    </div>
+    <p class="note">Si el negocio no llega a la cuota, la estás pagando de tu sueldo — y ahí el
+      pickup deja de ser inversión y se vuelve gasto. Por eso el plazo de 24 meses importa: baja la
+      meta a algo alcanzable.</p>
+  </div>
+
+  <!-- 4. OPCIONES -->
+  <h2 class="sec"><span class="n">4</span> Qué hacer con el pickup + los Q20,000</h2>
+  <p class="lead" style="margin:-4px 0 14px">Ordenadas de menor a mayor riesgo. Tocá cada una para ver números, pros y contras. Cifras = estimaciones a validar.</p>
+
+  <div class="opt">
+    <div class="head" onclick="tog(this)">
+      <span style="display:flex;align-items:center;gap:10px"><span class="rank">1</span><h3>Reventa de producto por ruta (Cenma → tiendas/colonias)</h3></span>
+      <span class="tag tag-low">Riesgo bajo-medio</span>
+    </div>
+    <div class="body">
+      <div class="metrics">
+        <div><b>Q20,000</b>capital que rota (inventario)</div>
+        <div><b>Q6,000–9,000</b>margen neto/mes estimado</div>
+        <div><b>Semanal</b>rotación rápida, efectivo</div>
+      </div>
+      <p style="font-size:.9rem;margin:2px 0 12px">Comprás barato al por mayor en la Central de Mayoreo
+        (frutas, verduras, huevo, abarrotes) y vendés con margen por ruta fija a tiendas de barrio o
+        casa por casa. El pickup es transporte <i>y</i> punto de venta móvil. El capital de Q20,000 no
+        se gasta: <b>da vueltas</b> — comprás, vendés, recomprás. Con 20–30% de margen y 2 vueltas al
+        mes, Q20,000 pueden mover Q8,000+ de margen bruto.</p>
+      <div class="pc">
+        <div class="pro"><b>A favor</b><ul><li>Rotación rápida = efectivo diario/semanal</li><li>El capital se multiplica, no se consume</li><li>Pickup se usa al 100%</li><li>Demanda constante (comida)</li></ul></div>
+        <div class="con"><b>En contra</b><ul><li>Perecedero: lo que no vendés se pierde (merma)</li><li>Madrugadas en Cenma</li><li>Hay que conocer precios y tener clientes fijos</li><li>Difícil hacerlo con tu trabajo de día → necesita operador</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <div class="head" onclick="tog(this)">
+      <span style="display:flex;align-items:center;gap:10px"><span class="rank">2</span><h3>Distribución / reparto por ruta a tiendas (agua, gas, bebidas, abarrote)</h3></span>
+      <span class="tag tag-low">Riesgo bajo</span>
+    </div>
+    <div class="body">
+      <div class="metrics">
+        <div><b>Q20,000</b>inventario + depósitos</div>
+        <div><b>Q5,000–8,000</b>margen neto/mes estimado</div>
+        <div><b>Recurrente</b>clientes que recompran</div>
+      </div>
+      <p style="font-size:.9rem;margin:2px 0 12px">Tomás producto de un distribuidor mayorista y lo
+        repartís en una ruta fija de tiendas. La gracia es el <b>ingreso recurrente</b>: las mismas
+        tiendas te compran cada semana. Más predecible que el flete suelto.</p>
+      <div class="pc">
+        <div class="pro"><b>A favor</b><ul><li>Ingreso recurrente y predecible</li><li>Ruta fija = fácil de delegar a un chofer</li><li>Se arma de a poco (empezás con pocas tiendas)</li></ul></div>
+        <div class="con"><b>En contra</b><ul><li>Márgenes más delgados que la reventa</li><li>Algunos productos piden depósito o contrato</li><li>Hay que construir la ruta desde cero</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <div class="head" onclick="tog(this)">
+      <span style="display:flex;align-items:center;gap:10px"><span class="rank">3</span><h3>Fletes, mudanzas y acarreo (transporte de carga)</h3></span>
+      <span class="tag tag-mid">Riesgo medio</span>
+    </div>
+    <div class="body">
+      <div class="metrics">
+        <div><b>~Q3,000</b>capital usado (sobra cojín)</div>
+        <div><b>Q4,000–8,000</b>neto/mes estimado</div>
+        <div><b>Q150–500</b>por flete local</div>
+      </div>
+      <p style="font-size:.9rem;margin:2px 0 12px">El pickup es el negocio: hacés fletes, mudanzas
+        chicas, acarreo de material. Casi no usás capital (los Q20,000 quedan de cojín y combustible),
+        pero el ingreso depende de <b>conseguir volumen</b> de clientes. Clave: estar en grupos de
+        WhatsApp/Facebook de tu zona y tener clientes repetidos (ferreterías, mueblerías).</p>
+      <div class="pc">
+        <div class="pro"><b>A favor</b><ul><li>Casi no consume capital → cojín intacto</li><li>Flexible: podés hacerlo fin de semana</li><li>Buen pago por viaje</li></ul></div>
+        <div class="con"><b>En contra</b><ul><li>Ingreso variable, sin volumen no hay plata</li><li>Mucha competencia</li><li>Desgasta el pickup (mantenimiento sube)</li><li>Difícil full-time si trabajás de día</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <div class="head" onclick="tog(this)">
+      <span style="display:flex;align-items:center;gap:10px"><span class="rank">4</span><h3>Combo: reventa entre semana (operador) + fletes fin de semana (vos)</h3></span>
+      <span class="tag tag-mid">Riesgo medio · mayor retorno</span>
+    </div>
+    <div class="body">
+      <div class="metrics">
+        <div><b>Q20,000</b>como inventario de reventa</div>
+        <div><b>Q8,000–12,000</b>neto/mes potencial</div>
+        <div><b>Diversificado</b>dos fuentes</div>
+      </div>
+      <p style="font-size:.9rem;margin:2px 0 12px">Como tenés trabajo de día, el pickup no puede estar
+        parado de lunes a viernes. Un operador de confianza (familiar) corre la ruta de reventa entre
+        semana; vos tomás fletes el fin de semana. Dos ingresos sobre el mismo activo. Es el modelo
+        que mejor aprovecha que el pickup <b>no debe quedarse quieto</b>.</p>
+      <div class="pc">
+        <div class="pro"><b>A favor</b><ul><li>El activo produce 7 días</li><li>Dos fuentes = si una falla, la otra sostiene</li><li>Cubre la cuota con margen cómodo</li></ul></div>
+        <div class="con"><b>En contra</b><ul><li>Depende de un operador confiable</li><li>Más desgaste del vehículo</li><li>Hay que coordinar y controlar la caja</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PREGUNTA CLAVE -->
+  <h2 class="sec"><span class="n">5</span> La pregunta que decide todo</h2>
+  <div class="keyq">
+    <h3>¿Quién va a manejar el pickup y el negocio?</h3>
+    <p>Trabajás tiempo completo como supervisor. El pickup <b>no puede estar parado</b> entre semana o
+      solo será un gasto con placa. Antes de firmar el préstamo, definí esto:</p>
+    <div class="opts">
+      <div><b>Vos, fin de semana</b>Ingreso limitado (fletes sáb/dom). El activo rinde poco. Solo cubre cuota si hay buen volumen.</div>
+      <div><b>Un operador/familiar</b>El pickup produce entre semana. Pagás sueldo o % pero el negocio rinde de verdad. Necesita confianza y control de caja.</div>
+      <div><b>Rentarlo</b>Ingreso pasivo más bajo y seguro (alquiler a un tercero), pero cedés control y el desgaste no lo controlás vos.</div>
+    </div>
+  </div>
+
+  <!-- 6. ESTRATEGIA -->
+  <h2 class="sec"><span class="n">6</span> Estrategia recomendada, paso a paso</h2>
+  <div class="card">
+    <ol class="plan">
+      <li><b>Antes de firmar:</b> pedí por escrito la cuota exacta, el tipo de tasa y el costo total.
+        Confirmá que es “sobre saldos”. Si te ofrecen tasa “plana”, el 20% plano equivale a ~35% real
+        — negociá o buscá otra entidad (el promedio del país es 40%, tu 20% sobre saldos es bueno).</li>
+      <li><b>Plazo 24 meses.</b> Cuota ~Q3,563: la paga un negocio decente sin ahogarte, y no regalás
+        Q24,000+ en intereses como a 36–48 meses.</li>
+      <li><b>Pagá la deuda cara primero.</b> Si tu deuda de Q20,000 cobra más del 20%, liquidala toda.
+        Si cobra menos, pagá solo una parte y dejá más capital al negocio.</li>
+      <li><b>Pickup confiable, no bonito.</b> De los Q30,000, apartá Q2,000–3,000 para revisión
+        mecánica, llantas y papeles. Un pickup barato que se descompone te come la ganancia. Diésel y
+        mecánica sencilla.</li>
+      <li><b>Definí el operador ANTES de comprar.</b> El negocio vive de que el pickup trabaje entre
+        semana. Sin operador claro, el plan no cierra.</li>
+      <li><b>Empezá con la Opción 1 o 4 (reventa por ruta).</b> El capital rota y no se consume; genera
+        efectivo rápido para cubrir la cuota desde el mes 1.</li>
+      <li><b>Separá las cajas.</b> Cuenta del negocio aparte de tu sueldo. La cuota sale del negocio,
+        no de tu bolsillo. Si un mes no alcanza, lo sabés al toque y ajustás.</li>
+      <li><b>Fondo de la cuota.</b> Guardá 2 cuotas (~Q7,000) como colchón para los meses flojos.
+        Es lo que evita que un mal mes te atrase con el banco.</li>
+    </ol>
+    <p class="note" style="margin-top:14px"><b>En una frase:</b> tasa buena + plazo 24 meses + pagar la
+      deuda cara + un operador que haga rotar Q20,000 en reventa por ruta = el pickup paga su propia
+      cuota y, bien llevado, te deja Q2,000–4,000 limpios al mes.</p>
+  </div>
+
+  <p class="edit">Todas las cifras de negocio son estimaciones para ordenar la decisión, no promesas.
+    Ajustá la calculadora con los números reales que te den y validá los precios de combustible,
+    Cenma y tarifas de flete en tu zona antes de comprometerte.</p>
+
+  <div class="foot">
+    <b>Fuentes consultadas:</b>
+    <a href="https://banguat.gob.gt/es/page/v4-tasas-de-interes-bancarias-sobre-prestamos-en-mn" target="_blank">Banguat — tasas de interés sobre préstamos</a> ·
+    <a href="https://livinginguatemala.com/es/bancos/prestamos-personales-comparacion/" target="_blank">Comparación de préstamos personales (GT)</a> ·
+    <a href="https://agn.gt/?p=2770" target="_blank">AGN — pequeños productores y Cenma</a> ·
+    <a href="https://www.prensalibre.com/?p=6986557" target="_blank">Prensa Libre — del mercado al supermercado</a> ·
+    <a href="https://www.neolo.com/blog/10-ideas-de-negocios-rentables-en-guatemala.php" target="_blank">10 ideas de negocio rentables en Guatemala</a>
+    <br><span style="opacity:.7">Plan personal — generado 30/12/2026</span>
+  </div>
+
+</div>
+
+<script>
+  var tipo='amort';
+  function fmt(n){return 'Q'+Math.round(n).toLocaleString('es-GT');}
+  function setTipo(t){
+    tipo=t;
+    document.getElementById('bAmort').classList.toggle('on',t==='amort');
+    document.getElementById('bFlat').classList.toggle('on',t==='flat');
+    document.getElementById('tipoNote').textContent = t==='amort'
+      ? 'Lo normal en bancos. Los intereses bajan conforme pagas.'
+      : 'Interés fijo sobre el monto original — MÁS CARO. Un 20% plano ≈ 35% real.';
+    calc();
+  }
+  function calc(){
+    var P=+document.getElementById('monto').value;
+    var tasa=+document.getElementById('tasa').value;
+    var n=+document.getElementById('plazo').value;
+    document.getElementById('vMonto').textContent=fmt(P);
+    document.getElementById('vTasa').textContent=tasa+'%';
+    document.getElementById('vPlazo').textContent=n+' meses';
+    var cuota,total,interes,apr;
+    if(tipo==='amort'){
+      var r=tasa/100/12;
+      cuota = r===0 ? P/n : P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+      total=cuota*n; interes=total-P; apr=tasa;
+    } else {
+      interes = P*(tasa/100)*(n/12);
+      total=P+interes; cuota=total/n;
+      // tasa efectiva aproximada de un crédito plano ~ casi el doble
+      apr = tasa*1.8;
+    }
+    document.getElementById('cuota').innerHTML=fmt(cuota)+'<small> / mes</small>';
+    document.getElementById('total').textContent=fmt(total);
+    document.getElementById('int').textContent=fmt(interes);
+    document.getElementById('apr').textContent=(tipo==='amort'?Math.round(apr):'~'+Math.round(apr))+'% EA';
+    document.getElementById('npagos').textContent=n;
+    // break-even sync
+    document.getElementById('beCuota').textContent=fmt(cuota);
+    document.getElementById('beTotal').textContent=fmt(cuota+2000)+' / mes';
+    // flag
+    var f=document.getElementById('flag');
+    f.className='flag show '+(cuota>5500?'warn':'ok');
+    f.textContent = cuota>5500
+      ? '⚠️ Cuota alta: difícil que un negocio pequeño la cubra. Considerá un plazo más largo.'
+      : 'El negocio debe generar al menos esta cuota + combustible + un margen.';
+  }
+  ['monto','tasa','plazo'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',calc);
+  });
+  function tog(el){
+    var b=el.nextElementSibling;
+    b.style.display = (b.style.display==='none')?'block':'none';
+  }
+  // collapse all option bodies except first
+  document.querySelectorAll('.opt .body').forEach(function(b,i){ if(i>0) b.style.display='none'; });
+  calc();
+</script>
+</body>
+</html>
